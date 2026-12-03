@@ -1,0 +1,413 @@
+{
+  "name": "2. New Row → AI Call (Vapi)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA",
+          "mode": "list",
+          "cachedResultName": "Form Submissions ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Submissions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit#gid=0"
+        },
+        "options": {
+          "columnsToWatch": []
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        80
+      ],
+      "id": "32e3ad4a-abe6-49b4-991d-30ad9752a44f",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "Q5LQnB0VcA0NZ3Xw",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d685ad66-4163-4d61-aabd-1049b272aa60",
+              "leftValue": "={{ $json[\"Call Status\"] }}",
+              "rightValue": "Yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "1d6958ef-8690-4ea0-b1fc-1c5e45858948",
+              "leftValue": "={{ $json[\"Call ID\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        144,
+        80
+      ],
+      "id": "9f7b4c44-bcfb-4e01-b02f-432363a893fe",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "content": "## 2. New Row → AI Call (Vapi)\nChecks the *Submissions* sheet every minute and calls each new candidate.\n\n1. **Google Sheets Trigger** — fires when a new row is added (polls every minute)\n2. **If** — only continues when *Call Status = Yes* (set by Workflow 1 after the confirmation email)\n3. **Make a call from Vapi** — starts the outbound call and passes name, phone, email and job to the agent. Phone is cleaned to international format (+32 added for Belgian local numbers)\n4. **Update call status** — finds the row by Email and saves *Call Status* (queued) and the Vapi *Call ID*\n\nThe Call ID is used by **Workflow 4** to update this row when the call ends.\n",
+        "height": 480,
+        "width": 1040,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -192,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "c4267bf3-fdbb-484d-8c8d-ff39cc4810c7",
+      "name": "Sticky Note2",
+      "height": 480,
+      "width": 1040
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vapi.ai/call",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_VAPI_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"assistantId\": \"4b46a96c-9762-4b55-a27f-3e5dc628ad1f\",\n  \"phoneNumberId\": \"0a239d3e-2c08-4e6f-9de0-7c5c164577ce\",\n  \"customer\": {\n    \"number\": \"{{ String($json['Phone Number']).replace(/[^\\d+]/g, '').replace(/^00/, '+').replace(/^0/, '+32').replace(/^(?!\\+)/, '+') }}\",\n    \"name\": \"{{ $json['Full Name'] }}\"\n  },\n  \"assistantOverrides\": {\n    \"variableValues\": {\n      \"candidate_name\": \"{{ $json['Full Name'] }}\",\n      \"phone\": \"{{ String($json['Phone Number']).replace(/[^\\d+]/g, '').replace(/^00/, '+').replace(/^0/, '+32').replace(/^(?!\\+)/, '+') }}\",\n      \"email\": \"{{ $json['Email'] }}\",\n      \"job_title\": \"{{ $json['Job/Position applying for'] }}\"\n    },\n    \"messagePlan\": {\n      \"idleMessages\": [\"Hallo, bent u daar nog?\", \"Hoort u mij?\"],\n      \"idleMessageMaxSpokenCount\": 2,\n      \"idleTimeoutSeconds\": 6\n    },\n    \"silenceTimeoutSeconds\": 30,\n    \"voicemailDetection\": {\n      \"provider\": \"vapi\"\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        368,
+        64
+      ],
+      "id": "29dc0655-03df-4379-aba6-6ce775fee06b",
+      "name": "Make a call from Vapi"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA",
+          "mode": "list",
+          "cachedResultName": "Form Submissions ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Submissions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Call Status": "={{ $json.status }}",
+            "Call ID": "={{ $json.id }}",
+            "Email": "={{ $json.assistantOverrides.variableValues.email }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Job/Position applying for",
+              "displayName": "Job/Position applying for",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Consent(GDPR)",
+              "displayName": "Consent(GDPR)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "submittedAt",
+              "displayName": "submittedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Confirmation Email Status",
+              "displayName": "Confirmation Email Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Call Status",
+              "displayName": "Call Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Call ID",
+              "displayName": "Call ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Call Outcome",
+              "displayName": "Call Outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Appointment",
+              "displayName": "Appointment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Call Summary",
+              "displayName": "Call Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        64
+      ],
+      "id": "43e65402-e6e3-424f-bb32-e49c7757323e",
+      "name": "Update call status",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gxTIY525w30zErQ8",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Google Sheets Trigger": [
+      {
+        "json": {
+          "row_number": 2,
+          "change_type": "updated",
+          "Full Name": "Aneeq",
+          "Email": "aneeqkhan0123@gmail.com",
+          "Phone Number": "+923015083411",
+          "Job/Position applying for": "Full stack Developer",
+          "Consent(GDPR)": "",
+          "submittedAt": "2026-11-10T07:19:16.665-05:00",
+          "Confirmation Email Status": "Sent",
+          "Call Status": "Yes",
+          "Call ID": "01a1c566-2aed-7000-9bb5-c2c994e31dc8",
+          "Call Outcome": "",
+          "Appointment": "",
+          "Call Summary": ""
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      },
+      {
+        "json": {
+          "row_number": 3,
+          "change_type": "added",
+          "Full Name": "aneeq",
+          "Email": "aneeqkhan0123@gmail.com",
+          "Phone Number": "+923015083411",
+          "Job/Position applying for": "fULL STACK DEV",
+          "Consent(GDPR)": "Ik ga ermee akkoord dat ik telefonisch gecontacteerd word over mijn sollicitatie, en ik begrijp dat dit gesprek opgenomen kan worden en dat er een AI-assistent bij betrokken kan zijn.",
+          "submittedAt": "2026-11-10T07:21:29.417-05:00",
+          "Confirmation Email Status": "",
+          "Call Status": "",
+          "Call ID": "",
+          "Call Outcome": "",
+          "Appointment": "",
+          "Call Summary": ""
+        },
+        "pairedItem": {
+          "item": 1
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Make a call from Vapi",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Make a call from Vapi": {
+      "main": [
+        [
+          {
+            "node": "Update call status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "86235ba7-db7c-4db5-bccc-f616fa0c0668",
+  "meta": {
+    "instanceId": "73842e28c2c6f95678f997455343d087546f19c88a831d054d882df8772401b7"
+  },
+  "nodeGroups": [],
+  "id": "YYPIesDgbQhxw8WL",
+  "tags": []
+}

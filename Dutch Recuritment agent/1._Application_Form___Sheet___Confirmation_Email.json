@@ -1,0 +1,546 @@
+{
+  "name": "1. Application Form → Sheet → Confirmation Email",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Client ID: YOUR_GOOGLE_CLIENT_ID\n\nClient Secret: YOUR_GOOGLE_CLIENT_SECRET",
+        "height": 128,
+        "width": 288,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1504,
+        -256
+      ],
+      "typeVersion": 1,
+      "id": "3b36bfda-b8e7-402e-9cc4-f919e662b016",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "formTitle": "Sollicitatie",
+        "formDescription": "Solliciteer in enkele seconden. Na het verzenden belt onze recruitmentassistent u kort op om uw sollicitatie te overlopen.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Volledige naam",
+              "placeholder": "Jan Peeters",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "john@example.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Telefoonnummer",
+              "placeholder": "+32 470 00 34 00",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Functie waarvoor u solliciteert",
+              "placeholder": "Magazijnmedewerker",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": " ",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Ik ga ermee akkoord dat ik telefonisch gecontacteerd word over mijn sollicitatie, en ik begrijp dat dit gesprek opgenomen kan worden en dat er een AI-assistent bij betrokken kan zijn."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "We’ve received your application. You’ll receive a confirmation email shortly, and we’ll call you soon to discuss your application."
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -400,
+        -144
+      ],
+      "id": "a2c8f6c7-e147-40f6-8268-d14d7027df38",
+      "name": "On form submission",
+      "webhookId": "f87f23da-0705-4dfa-81e9-80fc66dc906a"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA",
+          "mode": "list",
+          "cachedResultName": "Form Submissions ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Submissions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $json.Email }}",
+            "Full Name": "={{ $json[\"Volledige naam\"] }}",
+            "Phone Number": "={{ $json.Telefoonnummer }}",
+            "Job/Position applying for": "={{ $json[\"Functie waarvoor u solliciteert\"] }}",
+            "Consent(GDPR)": "={{ $json[' '][0] }}",
+            "submittedAt": "={{ $json.submittedAt }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Job/Position applying for",
+              "displayName": "Job/Position applying for",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Consent(GDPR)",
+              "displayName": "Consent(GDPR)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "submittedAt",
+              "displayName": "submittedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Confirmation Email Status",
+              "displayName": "Confirmation Email Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Call Status",
+              "displayName": "Call Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Call ID",
+              "displayName": "Call ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Call Outcome",
+              "displayName": "Call Outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Appointment",
+              "displayName": "Appointment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Call Summary",
+              "displayName": "Call Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -176,
+        -144
+      ],
+      "id": "aa30b13b-c295-400d-a706-2bfc1c956d27",
+      "name": "Save Submission",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gxTIY525w30zErQ8",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "=Bevestiging van uw sollicitatie – {{ $json[\"Job/Position applying for\"] }}",
+        "message": "=<p>Beste {{ $json[\"Full Name\"] }},</p>\n\n<p>Bedankt voor uw sollicitatie voor de functie van <strong>{{ $json[\"Job/Position applying for\"] }}</strong>.</p>\n\n<p>We hebben uw gegevens goed ontvangen. Binnenkort belt onze recruitment-assistent u op om uw sollicitatie kort te bespreken en enkele vragen te stellen.</p>\n\n<p>Met vriendelijke groeten,<br>\nHet recruitmentteam</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        -144
+      ],
+      "id": "47b8c54b-b5e2-41c7-9281-3065d6888ce1",
+      "name": "Confirmation Mail",
+      "webhookId": "7fbf63b9-1ee8-4280-b14e-9edd1a9a31d6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0lL4grkIWoPvgG4Q",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 1. Application Form → Sheet → Confirmation Email\nRuns every time a candidate submits the job application form.\n\n1. **On form submission** — collects name, email, phone, job and GDPR consent\n2. **Save Submission** — adds a new row to the *Submissions* sheet (only node that appends rows)\n3. **Confirmation Mail** — sends the candidate a Dutch confirmation email via Gmail\n4. **Update mail Status** — finds the row by Email and sets *Confirmation Email Status = Sent*, *Call Status = Yes*\n\nThe new row is picked up by **Workflow 2**, which starts the AI call.",
+        "height": 464,
+        "width": 1040,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -480,
+        -432
+      ],
+      "typeVersion": 1,
+      "id": "fd3a5953-2471-4db9-b60c-52e1387f6fa7",
+      "name": "Sticky Note1",
+      "height": 480,
+      "width": 1040
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA",
+          "mode": "list",
+          "cachedResultName": "Form Submissions ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Submissions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Call Status": "Yes",
+            "Confirmation Email Status": "Sent"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Job/Position applying for",
+              "displayName": "Job/Position applying for",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Consent(GDPR)",
+              "displayName": "Consent(GDPR)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "submittedAt",
+              "displayName": "submittedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Confirmation Email Status",
+              "displayName": "Confirmation Email Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Call Status",
+              "displayName": "Call Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Call ID",
+              "displayName": "Call ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Call Outcome",
+              "displayName": "Call Outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Appointment",
+              "displayName": "Appointment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Call Summary",
+              "displayName": "Call Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        304,
+        -144
+      ],
+      "id": "fac56be3-37ea-40c2-aff3-a021c2a1fcdb",
+      "name": "Update mail Status",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gxTIY525w30zErQ8",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Volledige naam": "Shehryar Malik",
+          "Email": "shehryyar.malik01@outlook.com",
+          "Telefoonnummer": "+32489221673",
+          "Functie waarvoor u solliciteert": "Boekhouder",
+          " ": [
+            "Ik ga ermee akkoord dat ik telefonisch gecontacteerd word over mijn sollicitatie, en ik begrijp dat dit gesprek opgenomen kan worden en dat er een AI-assistent bij betrokken kan zijn."
+          ],
+          "submittedAt": "2026-10-30T12:30:39.071-04:00",
+          "formMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Save Submission",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Submission": {
+      "main": [
+        [
+          {
+            "node": "Confirmation Mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmation Mail": {
+      "main": [
+        [
+          {
+            "node": "Update mail Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bc2998a8-a96e-4b0e-b6cc-7513b5c2c1ec",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "73842e28c2c6f95678f997455343d087546f19c88a831d054d882df8772401b7"
+  },
+  "nodeGroups": [],
+  "id": "X5diJ4aEh6jR2Cn6",
+  "tags": []
+}
