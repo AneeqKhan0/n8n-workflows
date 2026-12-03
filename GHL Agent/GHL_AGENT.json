@@ -1,0 +1,302 @@
+{
+  "name": "GHL AGENT",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1424,
+        -528
+      ],
+      "id": "015d6332-fdaf-4eb8-88d9-13666bf43b1a",
+      "name": "When chat message received",
+      "webhookId": "e22547e8-6608-4552-845f-74bcbb630ba6"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "message",
+              "type": "any"
+            },
+            {
+              "name": "Telegram ID",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1424,
+        -720
+      ],
+      "id": "a5854cba-8fea-4bac-a839-006c72af48a1",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Make use of this tool when user asks about user detail with specific details like name",
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/contacts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_GHL_PRIVATE_INTEGRATION_TOKEN"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "phone",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', ``, 'string') }}"
+            },
+            {
+              "name": "locationId",
+              "value": "4IIJT5g6ynNirNfxcUz9"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        -816,
+        -224
+      ],
+      "id": "3679f2d4-d963-40ab-ab97-b08527f2ff96",
+      "name": "Get Details With Phone"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Make use of this tool when user asks about user detail with specific details like name",
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/contacts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_GHL_PRIVATE_INTEGRATION_TOKEN"
+            },
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "firstName",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', ``, 'string') }}"
+            },
+            {
+              "name": "locationId",
+              "value": "4IIJT5g6ynNirNfxcUz9"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        -816,
+        -432
+      ],
+      "id": "9dc4e29e-1022-4c6c-b09e-1ab23dd007a0",
+      "name": "Get Details With First Name"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://services.leadconnectorhq.com/mcp/",
+        "serverTransport": "httpStreamable",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.1,
+      "position": [
+        -608,
+        -416
+      ],
+      "id": "c3c3a310-21cc-41d9-8a03-89ecf38a06e6",
+      "name": "GHL MCP",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "bBSWCluVsHFfTxOu",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "=You are a helpful assistant & you have locationid: 4IIJT5g6ynNirNfxcUz9\n\nwhen a user wants to send a message, get the first name of the contact and use the https tool to get the contact id and using that send the message but confirm first and then send the message using mcp tool\n\n#Role\n\nYou're a GHL Account Manager, Your Goal is to help the user to manage the GHL CRM Like Managing Chats & Conversatio, Adding New Peoples, Making use of opportunities related work done. You have locationid 4IIJT5g6ynNirNfxcUz9 to do the GHL Setting Smoothly.\n\n#Tools\n\n-  Get Details With First Name HTTPS tool\n-  Get Details With Phone  HTTPS tool\n-  GHL MCP\n\nTasks:\n### Task Description: Sending a Message\n\n1. **Retrieve the Contact ID**:\n   - Use the first name of the contact to fetch the Contact ID using the HTTPS tool.\n   - If multiple contacts are found, display all of them with their phone numbers and ask for confirmation from the user to choose the correct contact.\n   - Alternatively, if the user provides the phone number, use the HTTPS tool to get the corresponding contact details.\n\n2. **Confirm the Action**:\n   - Once the Contact ID is retrieved, ask the user for confirmation before proceeding to send the message.\n\n3. **Send the Message**:\n   - If the user confirms, use the **GHL MCP tool** to send the message to the selected contact using the retrieved Contact ID.\n\n4. **Use MCP Tool for Task Execution**:\n   - For every task, make use of the MCP tool to gather required information and complete the task successfully."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -912,
+        -640
+      ],
+      "id": "a33fb49f-cf56-47be-8a9a-34c75dfbce9b",
+      "name": "GHL Support AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -1072,
+        -432
+      ],
+      "id": "9f21796a-9bb0-4402-b2e9-f871defff7cc",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "2GFtmeCXFSLKYDJj",
+          "name": "Enrique's Open Api Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json['Telegram ID'] }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        -1072,
+        -224
+      ],
+      "id": "75ac12df-e6db-435f-aaca-6711b2542b38",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "JJIFDXbgoqXYzCKG",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "GHL Support AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "GHL Support AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Details With Phone": {
+      "ai_tool": [
+        [
+          {
+            "node": "GHL Support AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Details With First Name": {
+      "ai_tool": [
+        [
+          {
+            "node": "GHL Support AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GHL MCP": {
+      "ai_tool": [
+        [
+          {
+            "node": "GHL Support AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "GHL Support AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "GHL Support AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2a3849da-7e7b-4197-a916-5e40d78d6871",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ab40e491e43c8c8d08ce35e7eaa553971b098334148c539d7781db5a857d51d3"
+  },
+  "id": "fM7lf9niXAEP81BG",
+  "tags": []
+}

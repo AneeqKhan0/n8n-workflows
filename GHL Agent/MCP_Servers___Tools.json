@@ -1,0 +1,672 @@
+{
+  "name": "MCP Servers + Tools",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Extract and retrieve contextual embeddings from YouTube video transcripts to enable AI-driven analysis, search, and content recommendations based on video dialogue.\"\n\nThis description focuses on the purpose of extracting meaningful insights or performing AI-based tasks on YouTube transcripts.",
+        "tableName": {
+          "__rl": true,
+          "value": "youtube_transcripts",
+          "mode": "list",
+          "cachedResultName": "youtube_transcripts"
+        },
+        "topK": 10,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -1648,
+        3312
+      ],
+      "id": "0515ff8f-6605-4032-a22e-5fda052bb859",
+      "name": "Supabase Vector Store   Youtube",
+      "credentials": {
+        "supabaseApi": {
+          "id": "T3xkDO5QMZ5yqfaC",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Generate and retrieve contextual embeddings for leads, enabling more accurate and relevant AI-driven analysis based on lead-specific data.\"\n\nThis description highlights the purpose of using embeddings to process and analyze lead data in context, providing a clearer understanding of the task.",
+        "tableName": {
+          "__rl": true,
+          "value": "Lead_contextual_embedding",
+          "mode": "list",
+          "cachedResultName": "Lead_contextual_embedding"
+        },
+        "topK": 10,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -1360,
+        3312
+      ],
+      "id": "7e0b4714-ced3-4d29-80e4-33a5ae5b4384",
+      "name": "Supabase Vector Store  Lead Context",
+      "credentials": {
+        "supabaseApi": {
+          "id": "T3xkDO5QMZ5yqfaC",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Retrieve documents from the Supabase Vector Store based on vector embeddings for further AI processing or analysis.\"\n\nThis will clearly indicate that the step is designed to fetch documents by utilizing vector embeddings stored in the Supabase database.",
+        "tableName": {
+          "__rl": true,
+          "value": "conversations_embeddings",
+          "mode": "list",
+          "cachedResultName": "conversations_embeddings"
+        },
+        "topK": 410,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -1072,
+        3312
+      ],
+      "id": "089a5272-83c3-4715-bc9a-2948412a73fe",
+      "name": "Supabase Vector Store  Conversation",
+      "credentials": {
+        "supabaseApi": {
+          "id": "T3xkDO5QMZ5yqfaC",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -992,
+        3520
+      ],
+      "id": "9ddf172d-d828-41f5-a6a3-3cf143137179",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "RZjUR0bPZFNBwU3X",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -1280,
+        3520
+      ],
+      "id": "8d865512-709a-4725-8a1c-0681a4e6aa7e",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "RZjUR0bPZFNBwU3X",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -1568,
+        3520
+      ],
+      "id": "c7bf5564-1cd3-42a2-b290-87d124da9bb8",
+      "name": "Embeddings OpenAI2",
+      "credentials": {
+        "openAiApi": {
+          "id": "RZjUR0bPZFNBwU3X",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "19d0b559-2819-4b7b-8ddb-8499d617b8e9"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        3168
+      ],
+      "id": "247ec893-83f5-4cc5-9458-cb3fbfca0552",
+      "name": "Calender MCP",
+      "webhookId": "19d0b559-2819-4b7b-8ddb-8499d617b8e9"
+    },
+    {
+      "parameters": {
+        "path": "dd1a35dc-363f-4107-8f0f-9fac9c7e7990"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        -1216,
+        3088
+      ],
+      "id": "51c1e9dc-1b55-4e1c-a055-44d802962d00",
+      "name": "SupaBase MCP",
+      "webhookId": "dd1a35dc-363f-4107-8f0f-9fac9c7e7990"
+    },
+    {
+      "parameters": {
+        "path": "047445d1-7aa0-4f2b-b13b-26f8a1e53dc6"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        416,
+        3184
+      ],
+      "id": "102a2ab0-15d8-44bd-933f-66a8e67aa755",
+      "name": "Gmail MCP",
+      "webhookId": "047445d1-7aa0-4f2b-b13b-26f8a1e53dc6"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{steps.ai_agent.query_string}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        -784,
+        3312
+      ],
+      "id": "91999a32-c899-45f7-b2c4-c6d7e1f1c7db",
+      "name": "Execute a SQL query in Postgres",
+      "credentials": {
+        "postgres": {
+          "id": "JJIFDXbgoqXYzCKG",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        3408
+      ],
+      "id": "24c258b7-5808-4f59-aac9-40b8ef67eb3a",
+      "name": "send",
+      "webhookId": "5282079c-b06f-4e7e-a223-7234f923c5ce",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7XVpLyOQbbJenDNu",
+          "name": "Enrique's Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        352,
+        3408
+      ],
+      "id": "429ed693-0d2c-4f3f-90c7-9f84997f35a5",
+      "name": "mark as read",
+      "webhookId": "0d2d5208-4be2-4c68-8cc9-e54b07b74dfb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7XVpLyOQbbJenDNu",
+          "name": "Enrique's Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "responseType": "freeText",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        3408
+      ],
+      "id": "56909d1e-b05b-4695-9750-173882deadfd",
+      "name": "send & wait for response",
+      "webhookId": "b036b88e-8788-485a-bb0f-9e1fb2b32b03",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7XVpLyOQbbJenDNu",
+          "name": "Enrique's Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        608,
+        3408
+      ],
+      "id": "6a343a6d-8e2c-4e13-81c0-3c2975e83880",
+      "name": "get all",
+      "webhookId": "a21304f0-6d81-448f-b353-ceda06960312",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7XVpLyOQbbJenDNu",
+          "name": "Enrique's Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "get",
+        "threadId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Thread_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        736,
+        3408
+      ],
+      "id": "5accb653-015d-4058-8140-7c93d4bd0c91",
+      "name": "get thread",
+      "webhookId": "23826fd9-7011-4891-9a75-2117a2c1809f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7XVpLyOQbbJenDNu",
+          "name": "Enrique's Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "admin@abraxasfoundation.com",
+          "mode": "list",
+          "cachedResultName": "admin@abraxasfoundation.com"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -528,
+        3392
+      ],
+      "id": "a51dd93b-e7ca-4b37-8d2a-8672df55edb8",
+      "name": "Create",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "0I1OaZTcxTQcp9m4",
+          "name": "Enrique's Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "admin@abraxasfoundation.com",
+          "mode": "list",
+          "cachedResultName": "admin@abraxasfoundation.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -400,
+        3392
+      ],
+      "id": "49e6021c-0259-4928-809d-eab3908eda33",
+      "name": "Delete",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "0I1OaZTcxTQcp9m4",
+          "name": "Enrique's Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "calendar": {
+          "__rl": true,
+          "value": "admin@abraxasfoundation.com",
+          "mode": "list",
+          "cachedResultName": "admin@abraxasfoundation.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -272,
+        3392
+      ],
+      "id": "157478b1-46e7-4b5a-94be-efe10dd8eed7",
+      "name": "Get",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "0I1OaZTcxTQcp9m4",
+          "name": "Enrique's Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "admin@abraxasfoundation.com",
+          "mode": "list",
+          "cachedResultName": "admin@abraxasfoundation.com"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -144,
+        3392
+      ],
+      "id": "2eaac26c-273e-4e9c-a826-fec77e8b4509",
+      "name": "Get many",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "0I1OaZTcxTQcp9m4",
+          "name": "Enrique's Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "admin@abraxasfoundation.com",
+          "mode": "list",
+          "cachedResultName": "admin@abraxasfoundation.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "updateFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -16,
+        3392
+      ],
+      "id": "1d72848d-dca7-463c-8c8e-dbe176365db2",
+      "name": "Update",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "0I1OaZTcxTQcp9m4",
+          "name": "Enrique's Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Google Apps Account \n\nthis account is used for google applications Api / client id/ client secrets.\nadmin@abraxasfoundation.com\n\n\nClient_id: YOUR_GOOGLE_CLIENT_ID\nClient_Secret: YOUR_GOOGLE_CLIENT_SECRET\n \n",
+        "height": 224,
+        "width": 544,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -704,
+        2800
+      ],
+      "typeVersion": 1,
+      "id": "e099928c-9e84-4f9c-89bd-94785c4d52e2",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Supabase Vector Store   Youtube": {
+      "ai_tool": [
+        [
+          {
+            "node": "SupaBase MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store  Lead Context": {
+      "ai_tool": [
+        [
+          {
+            "node": "SupaBase MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store  Conversation": {
+      "ai_tool": [
+        [
+          {
+            "node": "SupaBase MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store  Conversation",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store  Lead Context",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store   Youtube",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query in Postgres": {
+      "ai_tool": [
+        [
+          {
+            "node": "SupaBase MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send": {
+      "ai_tool": [
+        [
+          {
+            "node": "Gmail MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mark as read": {
+      "ai_tool": [
+        [
+          {
+            "node": "Gmail MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send & wait for response": {
+      "ai_tool": [
+        [
+          {
+            "node": "Gmail MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get all": {
+      "ai_tool": [
+        [
+          {
+            "node": "Gmail MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get thread": {
+      "ai_tool": [
+        [
+          {
+            "node": "Gmail MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calender MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calender MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calender MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calender MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calender MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e1db64c4-9bb1-4866-a359-ff83c763e504",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ab40e491e43c8c8d08ce35e7eaa553971b098334148c539d7781db5a857d51d3"
+  },
+  "id": "EMYLcpoTDwkbPXmh",
+  "tags": []
+}
