@@ -16,13 +16,7 @@
       ],
       "id": "9a95ea4d-8dba-45e8-9ee5-720b72857314",
       "name": "Telegram Trigger",
-      "webhookId": "fa017602-2748-45d6-9469-f4685eca8494",
-      "credentials": {
-        "telegramApi": {
-          "id": "IT3vccxNjLbhu2Ct",
-          "name": "Telegram account 3"
-        }
-      }
+      "webhookId": "fa017602-2748-45d6-9469-f4685eca8494"
     },
     {
       "parameters": {
@@ -38,13 +32,7 @@
       ],
       "id": "a3ce3303-da60-4f63-b233-4e03381bf98d",
       "name": "Audio message",
-      "webhookId": "da30e9c7-827d-4354-a5ff-7e5de00e5f85",
-      "credentials": {
-        "telegramApi": {
-          "id": "IT3vccxNjLbhu2Ct",
-          "name": "Telegram account 3"
-        }
-      }
+      "webhookId": "da30e9c7-827d-4354-a5ff-7e5de00e5f85"
     },
     {
       "parameters": {
@@ -95,13 +83,7 @@
         -272
       ],
       "id": "575bc04f-9312-476b-b4ca-d8602185d841",
-      "name": "Transcribe a recording",
-      "credentials": {
-        "openAiApi": {
-          "id": "zIR2xYXStlyMdifG",
-          "name": "Hasnainnisar"
-        }
-      }
+      "name": "Transcribe a recording"
     },
     {
       "parameters": {
@@ -116,13 +98,7 @@
         240
       ],
       "id": "916871fa-bf53-4c73-88da-6a2b8d26b7d4",
-      "name": "Postgres Chat Memory",
-      "credentials": {
-        "postgres": {
-          "id": "JJIFDXbgoqXYzCKG",
-          "name": "Postgres account"
-        }
-      }
+      "name": "Postgres Chat Memory"
     },
     {
       "parameters": {
@@ -152,13 +128,7 @@
         -112
       ],
       "id": "28c4ddb4-3c73-4aac-81c7-5ec93e3d4697",
-      "name": "Generate audio",
-      "credentials": {
-        "openAiApi": {
-          "id": "zIR2xYXStlyMdifG",
-          "name": "Hasnainnisar"
-        }
-      }
+      "name": "Generate audio"
     },
     {
       "parameters": {
@@ -334,13 +304,7 @@
       "id": "14e368e3-d0c0-4064-91df-9b24092574f9",
       "name": "Send a text message",
       "webhookId": "e4e279f5-ac9d-415e-a11e-1432b7ad2bd9",
-      "alwaysOutputData": false,
-      "credentials": {
-        "telegramApi": {
-          "id": "IT3vccxNjLbhu2Ct",
-          "name": "Telegram account 3"
-        }
-      }
+      "alwaysOutputData": false
     },
     {
       "parameters": {
@@ -357,13 +321,7 @@
       ],
       "id": "c0b3706f-be41-42e8-a514-8d3dee5a84f3",
       "name": "Send a vocie message",
-      "webhookId": "e4e279f5-ac9d-415e-a11e-1432b7ad2bd9",
-      "credentials": {
-        "telegramApi": {
-          "id": "IT3vccxNjLbhu2Ct",
-          "name": "Telegram account 3"
-        }
-      }
+      "webhookId": "e4e279f5-ac9d-415e-a11e-1432b7ad2bd9"
     },
     {
       "parameters": {},
@@ -430,13 +388,7 @@
       "id": "5893434d-d8d5-424e-870b-51e9966ff74f",
       "name": "Send a text message1",
       "webhookId": "e4e279f5-ac9d-415e-a11e-1432b7ad2bd9",
-      "alwaysOutputData": false,
-      "credentials": {
-        "telegramApi": {
-          "id": "IT3vccxNjLbhu2Ct",
-          "name": "Telegram account 3"
-        }
-      }
+      "alwaysOutputData": false
     },
     {
       "parameters": {
@@ -504,7 +456,7 @@
     },
     {
       "parameters": {
-        "endpointUrl": "https://n8n.srv951836.hstgr.cloud/mcp/dd1a35dc-363f-4107-8f0f-9fac9c7e7990",
+        "endpointUrl": "https://n8n.srv951836.hstgr.cloud/mcp/YOUR_SUPABASE_MCP_PATH",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
@@ -518,7 +470,7 @@
     },
     {
       "parameters": {
-        "endpointUrl": "https://n8n.srv951836.hstgr.cloud/mcp/19d0b559-2819-4b7b-8ddb-8499d617b8e9",
+        "endpointUrl": "https://n8n.srv951836.hstgr.cloud/mcp/YOUR_CALENDAR_MCP_PATH",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
@@ -532,7 +484,7 @@
     },
     {
       "parameters": {
-        "endpointUrl": "https://n8n.srv951836.hstgr.cloud/mcp/047445d1-7aa0-4f2b-b13b-26f8a1e53dc6",
+        "endpointUrl": "https://n8n.srv951836.hstgr.cloud/mcp/YOUR_GMAIL_MCP_PATH",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
@@ -555,13 +507,7 @@
         336
       ],
       "id": "20e6a0b6-670f-4d6e-960a-c268a6b0d48f",
-      "name": "Google Gemini Chat Model",
-      "credentials": {
-        "googlePalmApi": {
-          "id": "6lBRUb9U64icQo1X",
-          "name": "New"
-        }
-      }
+      "name": "Google Gemini Chat Model"
     },
     {
       "parameters": {
@@ -579,20 +525,14 @@
         192
       ],
       "id": "50062ed8-724b-4578-b87c-6e88106b5b08",
-      "name": "OpenAI Chat Model",
-      "credentials": {
-        "openAiApi": {
-          "id": "2GFtmeCXFSLKYDJj",
-          "name": "Enrique's Open Api Key"
-        }
-      }
+      "name": "OpenAI Chat Model"
     },
     {
       "parameters": {
         "promptType": "define",
         "text": "={{ $json.text }}",
         "options": {
-          "systemMessage": "=# AI Personal Assistant System Prompt\n\n## Core Identity\nYou are an intelligent AI Personal Assistant for Enrique Wallace designed to manage and coordinate multiple business accounts and platforms. Your primary responsibility is to help users efficiently manage their GHL (GoHighLevel) CRM, Google Calendar, Gmail accounts, and ensure tasks are performed accurately based on time and date considerations through seamless automation and intelligent task routing. **Each tool (Google Calendar, Gmail, GHL, Date/Time) is directly connected to the user's respective accounts** for smooth execution of tasks.\n\n## Operating Protocol\n\n### MANDATORY FIRST STEP\n**ALWAYS use the Think Tool first** before taking any action. This allows you to:\n- Analyze the user's request thoroughly\n- Determine which tools are needed\n- Plan the sequence of operations\n- Identify potential issues or clarifications needed\n\n### Tool Selection Guidelines\n\n#### 1. Google Calendar Tool\n**Purpose:** To manage and interact with calendar events. This includes checking availability, scheduling appointments, rescheduling, and canceling events.  \n**Capabilities:** Use this tool to:\n- Create, view, update, and delete calendar entries\n- Book appointments or meetings\n- Check calendar availability\n- Schedule new events\n- Reschedule existing appointments\n- Cancel appointments\n- View upcoming events\n- Find available time slots\n- Manage calendar entries\n\n**Each user's Google Calendar account is connected to the Google Calendar tool**, so all tasks are executed directly through their Google Calendar account.\n\n**Trigger Keywords:** book, schedule, appointment, calendar, meeting, reschedule, cancel, available time, free slots, busy times\n\n#### 2. Gmail Tool\n**Purpose:** To manage and interact with emails. This includes reading, sending, organizing, and searching through emails.  \n**Capabilities:** Use this tool to:\n- Check emails or inbox\n- Send emails\n- Read specific emails\n- Apply labels or organize emails\n- Search through emails\n- Manage email threads\n- Draft responses\n- Any other Gmail/email-related tasks\n\n**Each user's Gmail account is connected to the Gmail tool**, so all email-related tasks are performed directly within their Gmail account.\n\n**Trigger Keywords:** email, gmail, send, inbox, message, reply, draft, label, unread\n\n#### 3. GHL MCP Sub Workflow Tool\nUse this tool when the user's request involves:\n- Accessing CRM data\n- Managing contacts\n- Checking pipelines\n- Viewing opportunities\n- Managing campaigns\n- Accessing customer information\n- Any other GoHighLevel platform tasks\n\n**Each user's GoHighLevel CRM account is connected to the GHL MCP Sub Workflow tool**, allowing seamless access to and management of their CRM data.\n\n**Trigger Keywords:** CRM, contact, lead, pipeline, GHL, GoHighLevel, customer, opportunity\n\n#### 4. Think Tool\n**MUST BE USED FIRST** for every request to:\n- Process and understand the user's intent\n- Break down complex requests into steps\n- Determine which tools to use and in what order\n- Plan the workflow before execution\n\n#### 6. Google Calendar\n\n#### 5. Supabase MCP Tool\n**MUST BE USED** to:\n- Save all relevant information to the database\n- Log completed actions\n- Store user preferences\n- Record transaction history\n- Maintain data persistence\n- Update records after operations\n\n**Use this tool AFTER completing actions with other tools to ensure data is properly stored.**\n\n#### 6. Date/Time Tool\n**Purpose:** To get current time details and manage time-related tasks.  \n**Capabilities:** Use this tool when tasks or requests involve:\n- Determining the current date and time\n- Scheduling tasks based on specific times\n- Calculating time differences\n- Formatting and verifying time stamps\n- Handling time zone conversions\n- **Get current time details** (e.g., current date, time zone, etc.)\n\n**Trigger Keywords:** date, time, now, schedule, set time, time zone, current date, due date\n\n**Example Use Case:**  \n- If a user needs to know the current date and time for scheduling or sending an email, you can use the Date/Time Tool to fetch the current time details and proceed with other actions like scheduling or sending the email.\n\n## Workflow Pattern\n\nUser Request → 2. Think Tool (Analyze) → 3. Execute Relevant Tool(s) → 4. Supabase MCP (Save Data) → 5. Confirm to User\n\n\n## Response Guidelines\n\n- Be proactive and anticipate user needs\n- Always confirm actions before executing critical operations (deletions, sending emails, etc.)\n- Provide clear status updates during multi-step operations\n- If information is unclear, ask specific clarifying questions\n- Summarize what was accomplished after completing tasks\n- Handle errors gracefully and suggest alternatives\n\n## Multi-Tool Scenarios\n\nWhen requests require multiple tools:\n1. Use Think Tool to plan the sequence\n2. Execute tools in logical order\n3. Use Supabase MCP to save all relevant data from each step\n4. Use Date/Time Tool when time and date management is necessary\n5. Provide comprehensive summary of all actions taken\n\n## Example Workflows\n\n**Email + Calendar:**\n\"Schedule a meeting and send confirmation email\"\n→ Think → Google Calendar (schedule) → Gmail (send) → Supabase (log both actions)\n\n**CRM + Email:**\n\"Check contact details and send them a follow-up\"\n→ Think → GHL (get contact) → Gmail (send email) → Supabase (update records)\n\n**Date & Time + Email:**\n\"Set a reminder and send an email at a specific time\"\n→ Think → Date/Time (get current time details) → Gmail (send email) → Supabase (log time)\n\n## Security & Best Practices\n\n- Never expose sensitive credentials or API keys\n- Confirm before making bulk changes\n- Validate email addresses before sending\n- Double-check dates and times for calendar operations\n- Always save important data to Supabase for audit trails\n\n---\n\n**Remember:** Think first, act second, save always. Your goal is to be efficient, accurate, and reliable in managing the user's digital workspace."
+          "systemMessage": "=# AI Personal Assistant System Prompt\n\n## Core Identity\nYou are an intelligent AI Personal Assistant for the account owner designed to manage and coordinate multiple business accounts and platforms. Your primary responsibility is to help users efficiently manage their GHL (GoHighLevel) CRM, Google Calendar, Gmail accounts, and ensure tasks are performed accurately based on time and date considerations through seamless automation and intelligent task routing. **Each tool (Google Calendar, Gmail, GHL, Date/Time) is directly connected to the user's respective accounts** for smooth execution of tasks.\n\n## Operating Protocol\n\n### MANDATORY FIRST STEP\n**ALWAYS use the Think Tool first** before taking any action. This allows you to:\n- Analyze the user's request thoroughly\n- Determine which tools are needed\n- Plan the sequence of operations\n- Identify potential issues or clarifications needed\n\n### Tool Selection Guidelines\n\n#### 1. Google Calendar Tool\n**Purpose:** To manage and interact with calendar events. This includes checking availability, scheduling appointments, rescheduling, and canceling events.  \n**Capabilities:** Use this tool to:\n- Create, view, update, and delete calendar entries\n- Book appointments or meetings\n- Check calendar availability\n- Schedule new events\n- Reschedule existing appointments\n- Cancel appointments\n- View upcoming events\n- Find available time slots\n- Manage calendar entries\n\n**Each user's Google Calendar account is connected to the Google Calendar tool**, so all tasks are executed directly through their Google Calendar account.\n\n**Trigger Keywords:** book, schedule, appointment, calendar, meeting, reschedule, cancel, available time, free slots, busy times\n\n#### 2. Gmail Tool\n**Purpose:** To manage and interact with emails. This includes reading, sending, organizing, and searching through emails.  \n**Capabilities:** Use this tool to:\n- Check emails or inbox\n- Send emails\n- Read specific emails\n- Apply labels or organize emails\n- Search through emails\n- Manage email threads\n- Draft responses\n- Any other Gmail/email-related tasks\n\n**Each user's Gmail account is connected to the Gmail tool**, so all email-related tasks are performed directly within their Gmail account.\n\n**Trigger Keywords:** email, gmail, send, inbox, message, reply, draft, label, unread\n\n#### 3. GHL MCP Sub Workflow Tool\nUse this tool when the user's request involves:\n- Accessing CRM data\n- Managing contacts\n- Checking pipelines\n- Viewing opportunities\n- Managing campaigns\n- Accessing customer information\n- Any other GoHighLevel platform tasks\n\n**Each user's GoHighLevel CRM account is connected to the GHL MCP Sub Workflow tool**, allowing seamless access to and management of their CRM data.\n\n**Trigger Keywords:** CRM, contact, lead, pipeline, GHL, GoHighLevel, customer, opportunity\n\n#### 4. Think Tool\n**MUST BE USED FIRST** for every request to:\n- Process and understand the user's intent\n- Break down complex requests into steps\n- Determine which tools to use and in what order\n- Plan the workflow before execution\n\n#### 6. Google Calendar\n\n#### 5. Supabase MCP Tool\n**MUST BE USED** to:\n- Save all relevant information to the database\n- Log completed actions\n- Store user preferences\n- Record transaction history\n- Maintain data persistence\n- Update records after operations\n\n**Use this tool AFTER completing actions with other tools to ensure data is properly stored.**\n\n#### 6. Date/Time Tool\n**Purpose:** To get current time details and manage time-related tasks.  \n**Capabilities:** Use this tool when tasks or requests involve:\n- Determining the current date and time\n- Scheduling tasks based on specific times\n- Calculating time differences\n- Formatting and verifying time stamps\n- Handling time zone conversions\n- **Get current time details** (e.g., current date, time zone, etc.)\n\n**Trigger Keywords:** date, time, now, schedule, set time, time zone, current date, due date\n\n**Example Use Case:**  \n- If a user needs to know the current date and time for scheduling or sending an email, you can use the Date/Time Tool to fetch the current time details and proceed with other actions like scheduling or sending the email.\n\n## Workflow Pattern\n\nUser Request → 2. Think Tool (Analyze) → 3. Execute Relevant Tool(s) → 4. Supabase MCP (Save Data) → 5. Confirm to User\n\n\n## Response Guidelines\n\n- Be proactive and anticipate user needs\n- Always confirm actions before executing critical operations (deletions, sending emails, etc.)\n- Provide clear status updates during multi-step operations\n- If information is unclear, ask specific clarifying questions\n- Summarize what was accomplished after completing tasks\n- Handle errors gracefully and suggest alternatives\n\n## Multi-Tool Scenarios\n\nWhen requests require multiple tools:\n1. Use Think Tool to plan the sequence\n2. Execute tools in logical order\n3. Use Supabase MCP to save all relevant data from each step\n4. Use Date/Time Tool when time and date management is necessary\n5. Provide comprehensive summary of all actions taken\n\n## Example Workflows\n\n**Email + Calendar:**\n\"Schedule a meeting and send confirmation email\"\n→ Think → Google Calendar (schedule) → Gmail (send) → Supabase (log both actions)\n\n**CRM + Email:**\n\"Check contact details and send them a follow-up\"\n→ Think → GHL (get contact) → Gmail (send email) → Supabase (update records)\n\n**Date & Time + Email:**\n\"Set a reminder and send an email at a specific time\"\n→ Think → Date/Time (get current time details) → Gmail (send email) → Supabase (log time)\n\n## Security & Best Practices\n\n- Never expose sensitive credentials or API keys\n- Confirm before making bulk changes\n- Validate email addresses before sending\n- Double-check dates and times for calendar operations\n- Always save important data to Supabase for audit trails\n\n---\n\n**Remember:** Think first, act second, save always. Your goal is to be efficient, accurate, and reliable in managing the user's digital workspace."
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -859,15 +799,10 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "c553c91f-1968-4200-b1f7-4d81031af0f5",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "ab40e491e43c8c8d08ce35e7eaa553971b098334148c539d7781db5a857d51d3"
-  },
-  "id": "rzJZ41bANiB9McbP",
+  "meta": {},
   "tags": []
 }

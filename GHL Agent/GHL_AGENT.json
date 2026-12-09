@@ -66,7 +66,7 @@
             },
             {
               "name": "locationId",
-              "value": "4IIJT5g6ynNirNfxcUz9"
+              "value": "YOUR_GHL_LOCATION_ID"
             }
           ]
         },
@@ -108,7 +108,7 @@
             },
             {
               "name": "locationId",
-              "value": "4IIJT5g6ynNirNfxcUz9"
+              "value": "YOUR_GHL_LOCATION_ID"
             }
           ]
         },
@@ -137,20 +137,14 @@
         -416
       ],
       "id": "c3c3a310-21cc-41d9-8a03-89ecf38a06e6",
-      "name": "GHL MCP",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "bBSWCluVsHFfTxOu",
-          "name": "Header Auth account"
-        }
-      }
+      "name": "GHL MCP"
     },
     {
       "parameters": {
         "promptType": "define",
         "text": "={{ $json.message }}",
         "options": {
-          "systemMessage": "=You are a helpful assistant & you have locationid: 4IIJT5g6ynNirNfxcUz9\n\nwhen a user wants to send a message, get the first name of the contact and use the https tool to get the contact id and using that send the message but confirm first and then send the message using mcp tool\n\n#Role\n\nYou're a GHL Account Manager, Your Goal is to help the user to manage the GHL CRM Like Managing Chats & Conversatio, Adding New Peoples, Making use of opportunities related work done. You have locationid 4IIJT5g6ynNirNfxcUz9 to do the GHL Setting Smoothly.\n\n#Tools\n\n-  Get Details With First Name HTTPS tool\n-  Get Details With Phone  HTTPS tool\n-  GHL MCP\n\nTasks:\n### Task Description: Sending a Message\n\n1. **Retrieve the Contact ID**:\n   - Use the first name of the contact to fetch the Contact ID using the HTTPS tool.\n   - If multiple contacts are found, display all of them with their phone numbers and ask for confirmation from the user to choose the correct contact.\n   - Alternatively, if the user provides the phone number, use the HTTPS tool to get the corresponding contact details.\n\n2. **Confirm the Action**:\n   - Once the Contact ID is retrieved, ask the user for confirmation before proceeding to send the message.\n\n3. **Send the Message**:\n   - If the user confirms, use the **GHL MCP tool** to send the message to the selected contact using the retrieved Contact ID.\n\n4. **Use MCP Tool for Task Execution**:\n   - For every task, make use of the MCP tool to gather required information and complete the task successfully."
+          "systemMessage": "=You are a helpful assistant & you have locationid: YOUR_GHL_LOCATION_ID\n\nwhen a user wants to send a message, get the first name of the contact and use the https tool to get the contact id and using that send the message but confirm first and then send the message using mcp tool\n\n#Role\n\nYou're a GHL Account Manager, Your Goal is to help the user to manage the GHL CRM Like Managing Chats & Conversatio, Adding New Peoples, Making use of opportunities related work done. You have locationid YOUR_GHL_LOCATION_ID to do the GHL Setting Smoothly.\n\n#Tools\n\n-  Get Details With First Name HTTPS tool\n-  Get Details With Phone  HTTPS tool\n-  GHL MCP\n\nTasks:\n### Task Description: Sending a Message\n\n1. **Retrieve the Contact ID**:\n   - Use the first name of the contact to fetch the Contact ID using the HTTPS tool.\n   - If multiple contacts are found, display all of them with their phone numbers and ask for confirmation from the user to choose the correct contact.\n   - Alternatively, if the user provides the phone number, use the HTTPS tool to get the corresponding contact details.\n\n2. **Confirm the Action**:\n   - Once the Contact ID is retrieved, ask the user for confirmation before proceeding to send the message.\n\n3. **Send the Message**:\n   - If the user confirms, use the **GHL MCP tool** to send the message to the selected contact using the retrieved Contact ID.\n\n4. **Use MCP Tool for Task Execution**:\n   - For every task, make use of the MCP tool to gather required information and complete the task successfully."
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -178,13 +172,7 @@
         -432
       ],
       "id": "9f21796a-9bb0-4402-b2e9-f871defff7cc",
-      "name": "OpenAI Chat Model",
-      "credentials": {
-        "openAiApi": {
-          "id": "2GFtmeCXFSLKYDJj",
-          "name": "Enrique's Open Api Key"
-        }
-      }
+      "name": "OpenAI Chat Model"
     },
     {
       "parameters": {
@@ -199,13 +187,7 @@
         -224
       ],
       "id": "75ac12df-e6db-435f-aaca-6711b2542b38",
-      "name": "Postgres Chat Memory",
-      "credentials": {
-        "postgres": {
-          "id": "JJIFDXbgoqXYzCKG",
-          "name": "Postgres account"
-        }
-      }
+      "name": "Postgres Chat Memory"
     }
   ],
   "pinData": {},
@@ -288,15 +270,10 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "2a3849da-7e7b-4197-a916-5e40d78d6871",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "ab40e491e43c8c8d08ce35e7eaa553971b098334148c539d7781db5a857d51d3"
-  },
-  "id": "fM7lf9niXAEP81BG",
+  "meta": {},
   "tags": []
 }

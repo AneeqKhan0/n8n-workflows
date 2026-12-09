@@ -80,17 +80,17 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA",
+          "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
           "cachedResultName": "Form Submissions ",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Submissions",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit#gid=0"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -241,13 +241,7 @@
         -144
       ],
       "id": "aa30b13b-c295-400d-a706-2bfc1c956d27",
-      "name": "Save Submission",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "gxTIY525w30zErQ8",
-          "name": "Google Sheets account"
-        }
-      }
+      "name": "Save Submission"
     },
     {
       "parameters": {
@@ -266,13 +260,7 @@
       ],
       "id": "47b8c54b-b5e2-41c7-9281-3065d6888ce1",
       "name": "Confirmation Mail",
-      "webhookId": "7fbf63b9-1ee8-4280-b14e-9edd1a9a31d6",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "0lL4grkIWoPvgG4Q",
-          "name": "Gmail account"
-        }
-      }
+      "webhookId": "7fbf63b9-1ee8-4280-b14e-9edd1a9a31d6"
     },
     {
       "parameters": {
@@ -297,17 +285,17 @@
         "operation": "update",
         "documentId": {
           "__rl": true,
-          "value": "1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA",
+          "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
           "cachedResultName": "Form Submissions ",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Submissions",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit#gid=0"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -466,35 +454,10 @@
         -144
       ],
       "id": "fac56be3-37ea-40c2-aff3-a021c2a1fcdb",
-      "name": "Update mail Status",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "gxTIY525w30zErQ8",
-          "name": "Google Sheets account"
-        }
-      }
+      "name": "Update mail Status"
     }
   ],
-  "pinData": {
-    "On form submission": [
-      {
-        "json": {
-          "Volledige naam": "Shehryar Malik",
-          "Email": "shehryyar.malik01@outlook.com",
-          "Telefoonnummer": "+32489221673",
-          "Functie waarvoor u solliciteert": "Boekhouder",
-          " ": [
-            "Ik ga ermee akkoord dat ik telefonisch gecontacteerd word over mijn sollicitatie, en ik begrijp dat dit gesprek opgenomen kan worden en dat er een AI-assistent bij betrokken kan zijn."
-          ],
-          "submittedAt": "2026-10-30T12:30:39.071-04:00",
-          "formMode": "production"
-        },
-        "pairedItem": {
-          "item": 0
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "On form submission": {
       "main": [
@@ -535,12 +498,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "bc2998a8-a96e-4b0e-b6cc-7513b5c2c1ec",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "73842e28c2c6f95678f997455343d087546f19c88a831d054d882df8772401b7"
-  },
+  "meta": {},
   "nodeGroups": [],
-  "id": "X5diJ4aEh6jR2Cn6",
   "tags": []
 }

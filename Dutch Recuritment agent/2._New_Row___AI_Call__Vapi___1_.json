@@ -12,17 +12,17 @@
         },
         "documentId": {
           "__rl": true,
-          "value": "1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA",
+          "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
           "cachedResultName": "Form Submissions ",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Submissions",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit#gid=0"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
         },
         "options": {
           "columnsToWatch": []
@@ -35,13 +35,7 @@
         80
       ],
       "id": "32e3ad4a-abe6-49b4-991d-30ad9752a44f",
-      "name": "Google Sheets Trigger",
-      "credentials": {
-        "googleSheetsTriggerOAuth2Api": {
-          "id": "Q5LQnB0VcA0NZ3Xw",
-          "name": "Google Sheets Trigger account"
-        }
-      }
+      "name": "Google Sheets Trigger"
     },
     {
       "parameters": {
@@ -121,7 +115,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"assistantId\": \"4b46a96c-9762-4b55-a27f-3e5dc628ad1f\",\n  \"phoneNumberId\": \"0a239d3e-2c08-4e6f-9de0-7c5c164577ce\",\n  \"customer\": {\n    \"number\": \"{{ String($json['Phone Number']).replace(/[^\\d+]/g, '').replace(/^00/, '+').replace(/^0/, '+32').replace(/^(?!\\+)/, '+') }}\",\n    \"name\": \"{{ $json['Full Name'] }}\"\n  },\n  \"assistantOverrides\": {\n    \"variableValues\": {\n      \"candidate_name\": \"{{ $json['Full Name'] }}\",\n      \"phone\": \"{{ String($json['Phone Number']).replace(/[^\\d+]/g, '').replace(/^00/, '+').replace(/^0/, '+32').replace(/^(?!\\+)/, '+') }}\",\n      \"email\": \"{{ $json['Email'] }}\",\n      \"job_title\": \"{{ $json['Job/Position applying for'] }}\"\n    },\n    \"messagePlan\": {\n      \"idleMessages\": [\"Hallo, bent u daar nog?\", \"Hoort u mij?\"],\n      \"idleMessageMaxSpokenCount\": 2,\n      \"idleTimeoutSeconds\": 6\n    },\n    \"silenceTimeoutSeconds\": 30,\n    \"voicemailDetection\": {\n      \"provider\": \"vapi\"\n    }\n  }\n}",
+        "jsonBody": "={\n  \"assistantId\": \"YOUR_VAPI_ASSISTANT_ID\",\n  \"phoneNumberId\": \"YOUR_VAPI_PHONE_NUMBER_ID\",\n  \"customer\": {\n    \"number\": \"{{ String($json['Phone Number']).replace(/[^\\d+]/g, '').replace(/^00/, '+').replace(/^0/, '+32').replace(/^(?!\\+)/, '+') }}\",\n    \"name\": \"{{ $json['Full Name'] }}\"\n  },\n  \"assistantOverrides\": {\n    \"variableValues\": {\n      \"candidate_name\": \"{{ $json['Full Name'] }}\",\n      \"phone\": \"{{ String($json['Phone Number']).replace(/[^\\d+]/g, '').replace(/^00/, '+').replace(/^0/, '+32').replace(/^(?!\\+)/, '+') }}\",\n      \"email\": \"{{ $json['Email'] }}\",\n      \"job_title\": \"{{ $json['Job/Position applying for'] }}\"\n    },\n    \"messagePlan\": {\n      \"idleMessages\": [\"Hallo, bent u daar nog?\", \"Hoort u mij?\"],\n      \"idleMessageMaxSpokenCount\": 2,\n      \"idleTimeoutSeconds\": 6\n    },\n    \"silenceTimeoutSeconds\": 30,\n    \"voicemailDetection\": {\n      \"provider\": \"vapi\"\n    }\n  }\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -138,17 +132,17 @@
         "operation": "update",
         "documentId": {
           "__rl": true,
-          "value": "1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA",
+          "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
           "cachedResultName": "Form Submissions ",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Submissions",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzUTaFzspaxfAfTTvraStJ6X9q5BNQMahMCPY0dysnA/edit#gid=0"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -307,61 +301,10 @@
         64
       ],
       "id": "43e65402-e6e3-424f-bb32-e49c7757323e",
-      "name": "Update call status",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "gxTIY525w30zErQ8",
-          "name": "Google Sheets account"
-        }
-      }
+      "name": "Update call status"
     }
   ],
-  "pinData": {
-    "Google Sheets Trigger": [
-      {
-        "json": {
-          "row_number": 2,
-          "change_type": "updated",
-          "Full Name": "Aneeq",
-          "Email": "aneeqkhan0123@gmail.com",
-          "Phone Number": "+923015083411",
-          "Job/Position applying for": "Full stack Developer",
-          "Consent(GDPR)": "",
-          "submittedAt": "2026-11-10T07:19:16.665-05:00",
-          "Confirmation Email Status": "Sent",
-          "Call Status": "Yes",
-          "Call ID": "01a1c566-2aed-7000-9bb5-c2c994e31dc8",
-          "Call Outcome": "",
-          "Appointment": "",
-          "Call Summary": ""
-        },
-        "pairedItem": {
-          "item": 0
-        }
-      },
-      {
-        "json": {
-          "row_number": 3,
-          "change_type": "added",
-          "Full Name": "aneeq",
-          "Email": "aneeqkhan0123@gmail.com",
-          "Phone Number": "+923015083411",
-          "Job/Position applying for": "fULL STACK DEV",
-          "Consent(GDPR)": "Ik ga ermee akkoord dat ik telefonisch gecontacteerd word over mijn sollicitatie, en ik begrijp dat dit gesprek opgenomen kan worden en dat er een AI-assistent bij betrokken kan zijn.",
-          "submittedAt": "2026-11-10T07:21:29.417-05:00",
-          "Confirmation Email Status": "",
-          "Call Status": "",
-          "Call ID": "",
-          "Call Outcome": "",
-          "Appointment": "",
-          "Call Summary": ""
-        },
-        "pairedItem": {
-          "item": 1
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "Google Sheets Trigger": {
       "main": [
@@ -403,11 +346,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "86235ba7-db7c-4db5-bccc-f616fa0c0668",
-  "meta": {
-    "instanceId": "73842e28c2c6f95678f997455343d087546f19c88a831d054d882df8772401b7"
-  },
+  "meta": {},
   "nodeGroups": [],
-  "id": "YYPIesDgbQhxw8WL",
   "tags": []
 }
