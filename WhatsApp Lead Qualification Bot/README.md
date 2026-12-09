@@ -20,6 +20,7 @@ Old leads sheet ─► (1) Outreach template ─► Lead replies on WhatsApp
 
 (8) Every message logged to Supabase     (9) Email replies → reschedule / cancel via (4)
 (10) Any failure → Teams alert + log     (11) Missed voice calls → WhatsApp follow-up
+(12) Google Drive docs → embeddings → Supabase knowledge base (used by the RAG tool)
 ```
 
 ## Workflows
@@ -37,6 +38,7 @@ Old leads sheet ─► (1) Outreach template ─► Lead replies on WhatsApp
 | 9 | **Reschedule Appointments via Email** | Watches Outlook for replies to booking confirmation emails. An AI agent works out whether the lead wants to reschedule or cancel, asks for any missing date, time or timezone, calls the booking agent (4) and emails the result. Errors go to the sales team. |
 | 10 | **Error Workflow** | Global error handler. Any failed execution is logged to a Google Sheet and posted to a Teams channel with the workflow name, the node that failed, the error message and an execution link. |
 | 11 | **Voice Agent WhatsApp Follow-Up** | Every 20 minutes, finds leads the voice agent couldn't reach and sends them a WhatsApp template (*Buyer / Valuation / Schedule Voice Call / Opt Out*). It then checks delivery: numbers that can't be reached are marked as dead in the sheet and in Supabase. |
+| 12 | **Knowledge Base Ingestion** | Runs every hour. Downloads every document in a Google Drive folder (FAQs, business info, service areas), tags it with the company ID, splits it into chunks, creates OpenAI embeddings and stores them in the Supabase `documents` table. The Concierge agent's RAG tool answers from this table. |
 
 ## Lead scoring model
 
@@ -49,8 +51,8 @@ n8n · WhatsApp Business API (WhatsAble / Notifyer) · OpenAI (GPT-4.1-mini, emb
 
 ## Setup
 
-1. Import all 11 workflows into n8n.
-2. Connect your own credentials: WhatsAble, OpenAI, Supabase, Google Sheets, Microsoft Outlook, Microsoft Teams, and an OAuth2 credential for Microsoft Graph (Bookings and Teams).
+1. Import all 12 workflows into n8n.
+2. Connect your own credentials: WhatsAble, Google Drive, OpenAI, Supabase, Google Sheets, Microsoft Outlook, Microsoft Teams, and an OAuth2 credential for Microsoft Graph (Bookings and Teams).
 3. Replace the placeholders:
 
 | Placeholder | Used in |
@@ -66,10 +68,11 @@ n8n · WhatsApp Business API (WhatsAble / Notifyer) · OpenAI (GPT-4.1-mini, emb
 | `YOUR_TEAMS_TEAM_ID`, `YOUR_TEAMS_CHANNEL_ID`, `YOUR_ERROR_ALERTS_CHANNEL_ID`, `YOUR_TEAMS_USER_ID_1/2/3` | 2, 4, 9, 10 |
 | `YOUR_ADMIN_EMAIL`, `YOUR_OFFICE_ADDRESS` | 6 |
 | `YOUR_PROPERTY_PREPARATION_GUIDE_URL` | 7 |
+| `YOUR_DRIVE_FOLDER_ID`, `YOUR_COMPANY_NAME` | 12 (knowledge base source folder) |
 
 4. In workflows 2 and 9, point each **Call Workflow** tool at your imported sub-workflows (3–7).
 5. Set workflow 10 as the **Error Workflow** in the settings of every other workflow.
 6. Point your WhatsApp provider's incoming-message webhook at workflow 2 (`/whatsapp-agent`).
-7. Supabase needs a `documents` table (vector store), a `whatsapp_conversations` table with an `append_whatsapp_transcript` RPC function, and a `lead_store` table.
+7. Supabase needs a `documents` table (vector store, filled by workflow 12), a `whatsapp_conversations` table with an `append_whatsapp_transcript` RPC function, and a `lead_store` table.
 
 > API keys, tokens, account IDs, phone numbers, email addresses, client and team names, and all test data have been removed.

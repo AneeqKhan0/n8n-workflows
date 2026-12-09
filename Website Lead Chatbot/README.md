@@ -62,6 +62,6 @@ n8n · OpenAI (GPT-4.1-mini, embeddings) · Supabase (Postgres, vector store, RP
 | `YOUR_PROPERTY_PREPARATION_GUIDE_URL` | Workflow 1 (seller guide link) |
 
 4. In workflow 1, point the `Lead_Score` and `Appointment_Booking` tools at your imported workflows 2 and 3. `Property_Search` and `delete_data/GDPR` call sub-workflows that are not in this folder; point them at your own versions or remove them.
-5. Supabase needs a `documents` table (vector store), a `website_conversations` table with an `append_website_transcript` RPC function, and a `lead_store` table.
+5. Supabase needs a `documents` table (vector store; fill it with the *Knowledge Base Ingestion* workflow in the `WhatsApp Lead Qualification Bot` folder), a `website_conversations` table with an `append_website_transcript` RPC function, and a `lead_store` table.
 
 > API keys, IDs, sheet IDs and client contact details have been removed.
