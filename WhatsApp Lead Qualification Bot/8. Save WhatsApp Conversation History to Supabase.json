@@ -1,0 +1,123 @@
+{
+  "name": "8. Save all WhatsApp Conversation History in SupaBase",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// Input is an array of items; we normalize each item\nreturn items.map((item) => {\n  const j = item.json;\n\n  // last_messages is a STRING containing JSON array\n  let messages = [];\n  try {\n    messages = JSON.parse(j.last_messages || \"[]\");\n  } catch (e) {\n    messages = [];\n  }\n\n  // Pick the latest message by timestamp\n  const latest =\n    messages\n      .filter(m => m && m.timestamp)\n      .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))\n      .pop() || null;\n\n  // Determine role\n  const role = j.incoming_message ? \"user\" : \"bot\";\n  const roleFromLatest =\n    latest?.type === \"user\"\n      ? \"user\"\n      : latest?.type === \"bot\"\n      ? \"bot\"\n      : role;\n\n  // 🔧 CLEAN MESSAGE TEXT (fix line breaks + extra spaces)\n  const cleanMessage = (latest?.content || j.last_message_of_bot || \"\")\n    .replace(/\\r?\\n|\\r/g, \" \")     // remove line breaks\n    .replace(/\\s+/g, \" \")          // collapse multiple spaces\n    .trim();                       // trim start/end\n\n  return {\n    json: {\n      // RPC params\n      p_whatsapp_user_id: String(j.user_id),\n      p_name: j.recipient_name || null,\n      p_company_id: \"YOUR_COMPANY_ID\",\n      p_phone_number: String(j.phone_number || '').replace(/\\D/g, '') || 'unknown',\n      p_label: j.labels || null,\n      p_role: roleFromLatest,\n      p_message: cleanMessage,\n      p_ts: latest?.timestamp || new Date().toISOString()\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        48
+      ],
+      "id": "8161e061-cc41-4862-ad52-9d69c82498a8",
+      "name": "Normalize for supabase"
+    },
+    {
+      "parameters": {
+        "content": "## Workflow Details (WhatsApp Conversations)\n\n1. Save all incoming and outgoing WhatsApp messages to Supabase to securely maintain the complete conversation history.\n\n2. All messages are stored in a single column in Supabase using an RPC call within the `whatsapp_conversations` table.",
+        "height": 352,
+        "width": 944,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -768,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "1383b2fd-223f-4d03-8125-4ba46216ef49",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "credentialType": "notifyerSystemAll"
+      },
+      "type": "n8n-nodes-whatsable.whatsAbleTrigger",
+      "typeVersion": 1,
+      "position": [
+        -672,
+        48
+      ],
+      "id": "d9e411e5-d535-4872-b570-7dd403c8ed99",
+      "name": "WhatsAble Trigger",
+      "webhookId": "24655019-3f9a-4d0f-9d2b-3e416284cd1c"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_PROJECT_REF.supabase.co/rest/v1/rpc/append_whatsapp_transcript",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "apikey",
+              "value": "YOUR_SUPABASE_SERVICE_ROLE_KEY"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_SUPABASE_SERVICE_ROLE_KEY"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"p_company_id\": \"YOUR_COMPANY_ID\",\n  \"p_whatsapp_user_id\": \"{{ $json.p_whatsapp_user_id }}\",\n  \"p_name\": \"{{ $json.p_name }}\",\n  \"p_phone_number\": \"{{ $json.p_phone_number }}\",\n  \"p_label\": \"{{ $json.p_label }}\",\n  \"p_role\": \"{{ $json.p_role }}\",\n  \"p_message\": \"{{ $json.p_message }}\",\n  \"p_ts\": \"{{ $json.p_ts }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -144,
+        48
+      ],
+      "id": "e9fdbcc5-05a7-4a3b-ba68-3521556ab784",
+      "name": "Save Messages in Supabase"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Normalize for supabase": {
+      "main": [
+        [
+          {
+            "node": "Save Messages in Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsAble Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize for supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}

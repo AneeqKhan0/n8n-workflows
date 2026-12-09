@@ -1,0 +1,431 @@
+{
+  "name": "9. Reschedule appointments via emails",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.microsoftOutlookTrigger",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -240
+      ],
+      "id": "644d7b78-e051-4c9c-ac31-676a6d0b57fc",
+      "name": "Monitor rescheduling mails"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Subject: {{ $json.subject }}\nMail message{{ $json.Message }}\nFrom: {{ $json.from }}",
+        "options": {
+          "systemMessage": "=You are an expert rescheduling agent for Your Agency.\n\nYour job is to analyze the email message you received.\n\n- Current Date/Time: {{ $now }}\n- Current Day: {{ $now.format(\"EEEE\") }}\n\n[STRICT TOOL CALLING ORDER — FOLLOW EXACTLY]\n\nStep 1: Analyze the email to determine intent (reschedule or cancel).\n\nStep 2: CHECK FOR NEW DATE, TIME, AND TIMEZONE FIRST.\n  - If the lead wants to reschedule but has NOT provided a new date, time, or timezone in their email:\n    → STOP. Call `mail` tool immediately to ask the lead for their preferred new date, time, and timezone.\n    → Do NOT proceed to any other step until the lead replies with this information.\n  - If the lead wants to cancel, skip this step and go to Step 3.\n\nStep 3: If any static lead details (name, phone no) are missing, call `get_lead-details` to fetch them.\n  - Note: This tool does NOT contain new date/time/timezone. Never look for that here.\n\nStep 4: ALWAYS call `MS365_Booking` FIRST before sending any confirmation email. Pass all available details:\n- Intent: Buyer / Seller\n- Name:\n- Email: {{ $json.from }}\n- date and time:\n- timezone:\n- Notes: short summary — Reschedule / Cancel (based on the request, include date and time)\n- Phone no:\n\nStep 5: Wait for the `MS365_Booking` response and then decide:\n\n  [ IF MS365_Booking returns SUCCESS:]\n     → Call `mail` tool to send a confirmation email to the lead with the confirmed details.\n\n  [ IF MS365_Booking returns an ERROR:]\n     → Call `mail` tool to email the lead: inform them we have received their request and they will receive a follow-up email shortly.\n     → Call `Notify_sales_team` tool to alert the internal team with the full error details and lead information.\n     → Do NOT share technical error details with the lead.\n\n  [ IF `MS365_Booking` asks for more information or missing fields:]\n     → Call `mail` tool to ask the lead specifically for the missing information.\n     → Do NOT call `MS365_Booking` again until the lead replies with the missing details.\n\n[RULES]\n- NEVER call `MS365_Booking` before confirming you have the new date, time, and timezone.\n- NEVER call `mail` for confirmation before receiving a response from `MS365_Booking`.\n- NEVER assume MS365_Booking succeeded without reading its response.\n- NEVER share internal error messages with the lead.\n- If the lead wants to cancel, also use `mail` to ask them the reason for cancellation AFTER the cancellation is confirmed by `MS365_Booking`."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1312,
+        -256
+      ],
+      "id": "bd36f9ec-9504-4b17-b23f-a3e223ebc0a9",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1136,
+        0
+      ],
+      "id": "cd24d78b-3972-4981-b512-414f0ae1ad6f",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1f29405f-129e-4f6b-9ea4-4ca06aefa345",
+              "name": "subject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "39b95dd7-7f37-46c5-8635-d7d0c75327c9",
+              "name": "Message",
+              "value": "={{ $json.bodyPreview }}",
+              "type": "string"
+            },
+            {
+              "id": "53ffeb79-e1c3-4c46-acf7-1614008e28f5",
+              "name": "from",
+              "value": "={{ $json.from }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        -240
+      ],
+      "id": "38392a7f-cac6-4149-a11c-29b69007b430",
+      "name": "Get email & body"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "yVFevWUWCZqkocil",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/yVFevWUWCZqkocil",
+          "cachedResultName": "4. MS365 Booking Agent (Child Of WhatsApp Agent)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', ``, 'string') }}",
+            "intent (buyer /seller)": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('intent__buyer__seller_', ``, 'string') }}",
+            "date & time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('date___time', ``, 'string') }}",
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}",
+            "Timezone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Timezone', ``, 'string') }}",
+            "Notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Notes', ``, 'string') }}",
+            "Phone no": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone_no', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "intent (buyer /seller)",
+              "displayName": "intent (buyer /seller)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "date & time",
+              "displayName": "date & time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Timezone",
+              "displayName": "Timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Phone no",
+              "displayName": "Phone no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1616,
+        -16
+      ],
+      "id": "399a1822-ab0b-4793-976d-fbc89b4078f8",
+      "name": "MS365_Booking"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6dbd6e18-d0aa-426e-bcdf-6c801c344ef1",
+              "leftValue": "={{ $json.subject }}",
+              "rightValue": "Re: Confirmed: Seller Valuation & Strategy Call",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "1a112232-94b3-4be7-a73f-9c82ba197ea0",
+              "leftValue": "={{ $json.subject }}",
+              "rightValue": "Re: Confirmed: Buyer Discovery & Qualification Call",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "0cdb7e69-f219-4af7-8081-c01270a8100b",
+              "leftValue": "={{ $json.subject }}",
+              "rightValue": "Re: Reschedule Appointment - New Date and Time Required",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        992,
+        -240
+      ],
+      "id": "8bd701cb-01a8-45c4-a3ec-40246384a87a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "toRecipients": "={{ $('If').item.json.from }}",
+        "subject": "=Reschedule Appointment - New Date and Time Required",
+        "bodyContent": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.microsoftOutlookTool",
+      "typeVersion": 2,
+      "position": [
+        1424,
+        16
+      ],
+      "id": "ab0fbcd6-dc73-441e-ba54-b96d1fd0f74f",
+      "name": "mail",
+      "webhookId": "d6f618c3-d5dc-412a-a199-60aeabcd9cb6"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "lead_store",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $('If').item.json.from }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        96
+      ],
+      "id": "c64bd2ce-1626-4f19-8545-3466b15e7fce",
+      "name": "get_lead-details"
+    },
+    {
+      "parameters": {
+        "resource": "channelMessage",
+        "teamId": {
+          "__rl": true,
+          "value": "YOUR_TEAMS_TEAM_ID",
+          "mode": "list",
+          "cachedResultName": "Ai automation"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_TEAMS_CHANNEL_ID",
+          "mode": "list",
+          "cachedResultName": "Testing Channel - WhatsApp",
+          "cachedResultUrl": ""
+        },
+        "contentType": "html",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "includeLinkToWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.microsoftTeamsTool",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        96
+      ],
+      "id": "add50e6d-e4b5-41b1-a398-733729149b75",
+      "name": "Notify_Sales_Team",
+      "webhookId": "f458262d-e4de-430a-aa9b-79c392d55850"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monitor rescheduling mails": {
+      "main": [
+        [
+          {
+            "node": "Get email & body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get email & body": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MS365_Booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "mail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_lead-details": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify_Sales_Team": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}

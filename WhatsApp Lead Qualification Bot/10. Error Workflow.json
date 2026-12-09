@@ -1,0 +1,171 @@
+{
+  "name": "10. Error Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -160
+      ],
+      "id": "38e67210-02ab-4c87-ad50-cc063921fc5c",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "content": "## Workflow Details:\n\nThe Workflows sends the real time notifications to teams channel. This works for all workflows when ever there is a failed execution / node fails so all information is sent to teams channel. All failed executions are also stored inside the googlesheets.",
+        "height": 592,
+        "width": 800,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -224,
+        -464
+      ],
+      "typeVersion": 1,
+      "id": "31fa870a-509a-4b1d-b655-a659741670af",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ERROR_LOG_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "n8n Workflows Error Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_ERROR_LOG_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_ERROR_LOG_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Time": "={{ $now.format('yyyy-MM-dd hh:mma') }}",
+            "Workflow": "={{ $json.workflow.name }}",
+            "Failed Execution Url": "={{ $json.execution.url }}",
+            "Node Error Message": "={{ $json.execution.error.description }}",
+            "Node Name": "={{ $json.execution.error.node.name }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Workflow",
+              "displayName": "Workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Failed Execution Url",
+              "displayName": "Failed Execution Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Node Error Message",
+              "displayName": "Node Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Node Name",
+              "displayName": "Node Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        -288
+      ],
+      "id": "1d38763c-c53d-44dc-8aa8-dd4857d13a0a",
+      "name": "Save Logs"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.microsoft.com/v1.0/teams/YOUR_TEAMS_TEAM_ID/channels/YOUR_ERROR_ALERTS_CHANNEL_ID/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"body\": {\n    \"contentType\": \"html\",\n    \"content\": \"<div><table border=\\\"1\\\" cellpadding=\\\"6\\\" cellspacing=\\\"0\\\"><tr><td colspan=\\\"2\\\"><strong>🚨 Workflow Failed</strong><br/><at id=\\\"0\\\">Team Member 1</at> <at id=\\\"1\\\">Team Member 2</at> <at id=\\\"2\\\">Team Member 3</at></td></tr><tr><td>Channel</td><td>WhatsApp Bot</td></tr><tr><td>Time Stamp</td><td>{{ $now.format('yyyy-MM-dd hh:mma') }}</td></tr><tr><td>Workflow Name</td><td>{{ $json.workflow.name }}</td></tr><tr><td>Failed Execution Url</td><td><a href=\\\"{{ $json.execution.url }}\\\">Open</a></td></tr><tr><td>Node Name</td><td>{{ $json.execution.error.node.name }}</td></tr><tr><td>Node Error Message</td><td>{{ $json.execution.error.message }}</td></tr></table></div>\"\n  },\n  \"mentions\": [\n    {\n      \"id\": 0,\n      \"mentionText\": \"Team Member 1\",\n      \"mentioned\": {\n        \"user\": {\n          \"id\": \"YOUR_TEAMS_USER_ID_1\",\n          \"displayName\": \"Team Member 1\"\n        }\n      }\n    },\n    {\n      \"id\": 1,\n      \"mentionText\": \"Team Member 2\",\n      \"mentioned\": {\n        \"user\": {\n          \"id\": \"YOUR_TEAMS_USER_ID_2\",\n          \"displayName\": \"Team Member 2\"\n        }\n      }\n    },\n    {\n      \"id\": 2,\n      \"mentionText\": \"Team Member 3\",\n      \"mentioned\": {\n        \"user\": {\n          \"id\": \"YOUR_TEAMS_USER_ID_3\",\n          \"displayName\": \"Team Member 3\"\n        }\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        -32
+      ],
+      "id": "63cbf88d-3d91-48f1-93ed-cfb3739bbc92",
+      "name": "Notify MS Teams"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Save Logs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify MS Teams",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}

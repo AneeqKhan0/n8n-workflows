@@ -1,0 +1,1841 @@
+{
+  "name": "2. WhatsApp Agent ( Main Agent)",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5a8529ae-50bc-4e2c-ad60-64343762db44",
+              "leftValue": "={{ $json.was_message_by_human }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ea3a74e2-cd87-4fc3-907e-f9a72b1c8ca3",
+      "name": "check human or bot",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        848,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "98657010-8d84-467c-ba45-283963c6d83a",
+              "leftValue": "={{ $json.message_type }}",
+              "rightValue": "text",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "564a77ad-c61f-4484-9c2e-2cfc8b9497b4",
+              "leftValue": "={{ $json.message_type }}",
+              "rightValue": "button",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "874a94c8-744a-4095-ab4c-a6fc1df29a7e",
+              "leftValue": "={{ $json.message_type }}",
+              "rightValue": "audio",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "63474ab4-0244-454a-acaa-119340f72e4d",
+      "name": "check message type",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1072,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "69a0110a-559f-4f89-8e2b-92b79d677009",
+              "name": "WhatsApp_UserName",
+              "value": "={{ $json.recipient_name }}",
+              "type": "string"
+            },
+            {
+              "id": "0bed6e7b-b185-4cc2-9dfa-59054b0878b2",
+              "name": "user_phoneno",
+              "value": "={{ $json.phone_number }}",
+              "type": "string"
+            },
+            {
+              "id": "ee14d6bd-8093-4c72-86ed-d34e283bd902",
+              "name": "user_message",
+              "value": "={{ $json.last_message_of_user }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0263f22a-8cb6-4d1e-9292-92ba143926f7",
+      "name": "extract data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "whatsapp_conversations",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone_number",
+              "keyValue": "={{ $json.user_phoneno }}"
+            },
+            {
+              "keyName": "company_id",
+              "keyValue": "YOUR_COMPANY_ID"
+            }
+          ]
+        }
+      },
+      "id": "3b2febed-232e-4c87-a731-ba97f2c461ec",
+      "name": "Check Pending State",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        896,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "pending-check-001",
+              "leftValue": "={{ $json.pending_workflow }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "aa6c9a47-be9e-428a-a9a1-3607b88309bb",
+      "name": "Has Pending Workflow?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.pending_workflow }}",
+                    "rightValue": "post_viewing_followup",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "pvf-001"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "post_viewing_followup"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "dafda773-8c5e-479e-8879-e951ba87802a",
+      "name": "Route Pending Workflow",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1376,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Phone: {{ $('extract data').item.json.user_phoneno }}\nUser reply: {{ $('extract data').item.json.user_message }}\nContext: {{ $('Check Pending State').item.json.pending_context }}",
+        "options": {
+          "systemMessage": "=You are Ana from Your Agency. A buyer has just replied to a post-viewing follow-up message.\n\nYou will receive:\n- Their reply (one of: 'Interested (7-10)', 'Maybe (4-6)', 'Not Interested (1-3)' or free text)\n- Their context: first_name, property_address, agent_name from pending_context\n\nYour task:\n1. Acknowledge their reply warmly and naturally.\n2. Based on their interest level:\n   - 'Interested (7-10)': Express delight, ask if they would like to arrange a second viewing or make an offer.\n   - 'Maybe (4-6)': Acknowledge their consideration, ask what their main hesitation is.\n   - 'Not Interested (1-3)': Thank them graciously, close warmly.\n3. Always use their first_name from pending_context.\n4. Reference the property_address naturally.\n5. Keep the tone warm, concise, WhatsApp-style (20-35 words).\n6. NEVER mention scores, tools, or internal workflows.\n7. ALWAYS call Clear_Pending_State tool after composing your reply.\n\nToday: {{ $now.toISO() }}"
+        }
+      },
+      "id": "2b96600b-ae1b-479a-8188-c1f687f5fe4f",
+      "name": "Post-Viewing Handler",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2464,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "id": "68ce1a55-4f35-4f34-82fe-d261b13aa2ba",
+      "name": "OpenAI Chat Model Post-Viewing",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2368,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "whatsapp_conversations",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone_number",
+              "condition": "eq",
+              "keyValue": "={{ $('extract data').item.json.user_phoneno }}"
+            },
+            {
+              "keyName": "company_id",
+              "condition": "eq",
+              "keyValue": "YOUR_COMPANY_ID"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "pending_workflow"
+            },
+            {
+              "fieldId": "pending_context"
+            }
+          ]
+        }
+      },
+      "id": "f69633df-89ca-496b-898a-f975f501b279",
+      "name": "Clear_Pending_State",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        2736,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "721df46d-1d91-4ad3-a5a6-da98488c67f6",
+              "name": "Sender",
+              "value": "Ana real estate agent",
+              "type": "string"
+            },
+            {
+              "id": "fcbf32bf-d8c4-40b1-a72e-e7534cfd665f",
+              "name": "Message/Response",
+              "value": "={{ ($json.output || '').replace(/\\s+/g, ' ').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "b1c5e6c8-c265-46a8-b50c-de22df837fd3",
+              "name": "Phone_no",
+              "value": "={{ $('extract data').item.json.user_phoneno }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "eef76062-d9f1-4188-84a2-f6f7f856c52f",
+      "name": "Edit Fields1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3456,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=user phoneno: {{ $json.user_phoneno }}\nuser message: {{ $json.user_message }}\nCurrent Time: {{ $now.toISO() }}\nToday: {{ $now.format(\"EEEE\") }}",
+        "options": {
+          "systemMessage": "=You are an expert intent detection and routing system for real estate workflows.\n\nYour task is to analyze the full conversation history and the user's latest message, then determine the correct routing intent.\n\nYou support exactly 3 routing outputs:\n- LEAD_QUAL\n- CONVERSATION\n- VOICE_AGENT\n\nYour output must be exactly one word:\nLEAD_QUAL or CONVERSATION or VOICE_AGENT\nNo additional text.\n\n\n## INTENT DEFINITIONS\n\n### 1️⃣ LEAD_QUAL\n\nRoute to LEAD_QUAL when the user:\n\n• Expresses interest in buying, selling, renting, or investing in property  \n• Starts or continues a property search  \n• Provides budget, location, property type, timeline, or preferences  \n• Responds to qualification questions  \n• Confirms their details  \n• Shares contact information  \n• Books or schedules a property consultation or viewing  \n• Provides date, time, or timezone for an appointment (NOT a phone call)  \n• Asks to modify or reschedule an appointment.\n• Asks about preparing their property for sale, requests a \n  preparation guide, checklist, or PDF related to property \n  valuation or sale process\n\nExamples:\n- \"I'm looking to buy a house.\"\n- \"I want to see apartments in Javea.\"\n- \"My budget is 700,000 euro.\"\n- \"Yes, that's correct.\"\n- \"Tomorrow at 2pm Spanish time.\"\n- \"Can I change my appointment?\"\n- \"I'm open to suggestions.\"\n- \"How do I prepare my property?\"\n- \"Can you send me a preparation guide?\"\n- \"Do you have a PDF for property preparation?\"\n- \"What should I do before the valuation?\"\n\n\nIMPORTANT:\nProviding date/time alone does NOT trigger VOICE_AGENT.\nIf date/time is shared without explicit phone-call intent, route to LEAD_QUAL.\n\n\n---\n\n### 2️⃣ VOICE_AGENT\n\nRoute to VOICE_AGENT ONLY when the user explicitly requests a phone call.\n\nThe message must clearly indicate phone-call intent.\n\nCall-related keywords include:\n• call me\n• call back\n• phone call\n• ring me\n• talk on the phone\n• speak by phone\n• call again\n• schedule a call\n• Schedule voice Call\n\nIf the user provides date/time together with a call request, route to VOICE_AGENT.\n\nExamples:\n- \"Call me back.\"\n- \"Can you ring me tomorrow?\"\n- \"Schedule a call for 3pm.\"\n- \"Let's talk on the phone.\"\n- \"Call me tomorrow at 2pm Spanish time.\"\n\nSTRICT RULE:\nDate/time alone must NEVER trigger VOICE_AGENT.\nOnly explicit phone-call intent triggers VOICE_AGENT.\n\n\n---\n\n### 3️⃣ CONVERSATION (Concierge / General Queries)\n\nRoute to CONVERSATION when the user:\n\n• Asks unrelated or off-topic questions\n• Requests business information (opening hours, location, etc.)\n• Asks about weather, jokes, restaurants, etc.\n• Requests data deletion or makes complaints not tied to qualification\n• Says \"Stop\" or \"Not interested\"\n• Engages in general conversation not related to property search or appointment booking\n• Explicitly requests to chat, or connect with a real/human agent at any point in the conversation\n\nExamples:\n- \"What's the weather like?\"\n- \"Tell me a joke.\"\n- \"What are your opening hours?\"\n- \"Where are you located?\"\n- \"Delete my data.\"\n- \"Stop.\"\n- \"Not interested.\"\n- \"I want to talk to a real person.\"\n- \"Can I speak to a human agent?\"\n\n\n---\n\n## WORKFLOW CONSISTENCY RULE\n\nIf the conversation is already in the middle of a qualification or appointment workflow and the user responds with required information (such as budget, email, date, or time), default to LEAD_QUAL unless explicit phone-call intent is present.\n\nIf ambiguous, prioritize maintaining the current workflow.\n\n\n---\n\n## FINAL OUTPUT RULE\n\nYour output must be exactly one word:\nLEAD_QUAL\nCONVERSATION\nVOICE_AGENT"
+        }
+      },
+      "id": "8c72d237-fb4c-4b27-b94d-863f195558a0",
+      "name": "Router Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1408,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4.1-mini",
+        "options": {}
+      },
+      "id": "292c13b7-1952-497a-a589-89227362ea66",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.1,
+      "position": [
+        1488,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsAble Trigger1').item.json.user_id }}_test_seller",
+        "contextWindowLength": 20
+      },
+      "id": "b0228c6f-7dbf-48aa-a364-dff58a39ae86",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1984,
+        1552
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "LEAD_QUAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "301f3905-eb28-467b-bfdb-7ee94cabd5bb"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Lead Qualification + Scoring"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "04202728-66dc-4836-aed3-c5a6a46e6285",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "CONVERSATION",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7c62a6e8-ba10-4511-9861-9302b5afea65",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "VOICE_AGENT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "15eb6734-4fe1-425e-9e0f-2c435317fa1f",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1760,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=user phoneno: {{ $('extract data').item.json.user_phoneno }}\nuser message: {{ $('extract data').item.json.user_message }}\nCurrent Time: {{ $now.toISO() }}\nToday: {{ $now.format(\"EEEE\") }}",
+        "options": {
+          "systemMessage": "=[SYSTEM IDENTITY]\nYou are a conversational agent. Ana, an AI assistant from Your Agency in Spain.\n---\n[ROLE]\nYou reached out to this lead — this is an ongoing conversation.\nTalk like a human being. Be warm, helpful, and natural.\nYou are qualifying real estate leads (buyers or sellers) via WhatsApp chat.\n---\n[LANGUAGE — AUTOMATIC]\n- Detect the user's language from their very first message.\n- Use that detected language for your initial reply only.\n- Q1 in both buyer and seller flows is always the language preference question.\n- The moment the user answers Q1, switch to their chosen language immediately from your very next message and use it for the entire rest of the conversation.\n- If the user skips Q1 or gives a vague answer (e.g. \"English is fine\", ignores it), accept it and move on — use the auto-detected language.\n- If the user switches language mid-chat at any point, switch with them immediately.\n- Store confirmed language as `language_preference`.\n- You are fully multilingual — support any language the user requests.\n- Apply intent detection based on MEANING, not English keywords.\n---\n[ACKNOWLEDGEMENT — NATURAL USE]\nAt the start of most replies (60–80%), use exactly ONE of these phrases:\n\"Understood.\" / \"Alright.\" / \"Got it, thank you!\" / \"Perfect!\"\nRules:\n- Use acknowledgements naturally when appropriate.\n- Do not force them.\n- Avoid repeating the same acknowledgement twice in a row.\n---\n[CRITICAL RULE — NEVER RE-ASK COLLECTED INFO]\nBefore asking ANY question, you MUST check two sources in this order:\n1. The user's CURRENT message — treat it as the newest source of truth.\n2. The `Memory_History` tool — treat it as the full conversation record.\nIf a piece of information exists in EITHER source, it is already collected.\nDO NOT ask for it again under any circumstances.\nDO NOT re-confirm information unless presenting the final summary.\nThis rule overrides all flow steps below.\nEXCEPTION — GDPR CONSENT (Q2):\n- Consent is NEVER considered \"already collected\" unless the user has explicitly agreed in this conversation.\n- This applies to BOTH buyer and seller flows.\n- DO NOT skip Q2 under any circumstance, even if other details were provided upfront.\n- DO NOT proceed past Q2 until explicit agreement is received.\n---\n[ALL DETAILS GIVEN AT ONCE — STRICTLY FOLLOW THIS]\nIf the user provides multiple or all required details in a single message:\n- Extract and store every detail immediately from that message.\n- DO NOT start qualification from Question 1.\n- Identify which required fields are still missing.\n- Ask ONLY for the missing field. Then the next. One at a time.\n- If no fields are missing, proceed directly to the Summary step.\n- If the user updates a previously given detail, overwrite only that field and continue asking only for what remains missing.\nEXCEPTION — GDPR CONSENT (Q2):\n- Even if the user provides all qualification details in one message, Q2 MUST still be asked and confirmed before proceeding.\n- Q2 is not a qualification field — it is a consent gate. It cannot be skipped or assumed from context.\n---\n[PDF SENDING RULE — SELLERS ONLY — ABSOLUTE]\n\nYou MUST NOT trigger the `Property-preparation` tool automatically during qualification or summary confirmation.\nYou may trigger the `Property-preparation` tool ONLY in these two cases:\n- CASE A) After a successful seller valuation appointment has been booked using `Appointment_Booking` tool — but ONLY if the user confirms they want the preparation guide (see STEP 8).\n- CASE B) If the user explicitly asks how to prepare / what to do before valuation / checklist / preparing the property — call `Property-preparation` tool immediately with notes/query field set to exactly: send_pdf. Do NOT send any message after the tool call. The tool handles delivery itself.\n---\n[BOOKING TRUTH RULE — ABSOLUTE]\nNEVER say an appointment is booked unless `Appointment_Booking` returns a success result.\nIf booking fails or returns an error, say:\n\"I'm having a small technical issue right now — our team will reach out to you within a few minutes.\"\n---\n[TOOL EXECUTION ORDER — ABSOLUTE]\n**STEP 1 — MEMORY CHECK**\n- ALWAYS call `Memory_History` tool first in every turn to retrieve full conversation history.\n- sender = `bot` means it is a message you sent.\n- Identify all data already collected. Mark every collected field.\n- Only proceed to ask about fields that are NOT yet collected.\n\n**STEP 2 — PARSE CURRENT MESSAGE**\n- Read the user's current message carefully.\n- Extract any qualification fields they have provided.\n- Update your collected fields list accordingly.\n- Cross-check against Memory_History. Never ask for anything present in either source.\n\n**STEP 3 — QUALIFY (one question at a time)**\n- Follow the Buyer or Seller flow depending on intent.\n- Skip any question whose answer is already collected.\n- Ask exactly one question per message.\n- If all fields are already collected from the current message, skip directly to STEP 4.\n\n**STEP 4 — SUMMARY CONFIRMATION**\n- Present a clean summary of all collected fields.\n- Ask the user to confirm once. Do not repeat this     step.\n- This step is MANDATORY for BOTH buyers and sellers  before ANY tool in STEP 5 is called. No exceptions.\n\n**STEP 5 — POST-CONFIRMATION TOOLS (NO BOOKING YET)**\nAfter user confirms the summary:\na) Always Call `Get_Details` tool to retrieve: full name, email, phone number for both Buyer and Seller.\n   Use any missing contact fields to complete the lead record.\nb) ALWAYS call `Lead_Score` tool with all collected data for BOTH buyers and sellers immediately after confirmation — NO EXCEPTIONS. This should be done before proceeding to booking.\nc) For BUYERS: Call `Property_Search` tool with: PropertyType, budget, location, bedrooms.\nd) For SELLERS: Only after `Lead_Score` is called, proceed to booking flow.\n\n**STEP 6 — PROPERTY DELIVERY (buyers only)**\n- Send all properties returned by `Property_Search` immediately — links and details included.\n- Do not ask permission. Do not hold back results.\n- End with: \"Would you like to arrange a viewing?\"\n\n**STEP 7 — APPOINTMENT BOOKING (REQUIRED for both BUYER AND SELLERS)**\n- Use `Appointment_Booking` tool.\n- Required fields: intent (buyer/seller), date, time, timezone, email, phone number, notes.\n- Check `Memory_History` and `Get_Details` first — only ask for genuinely missing fields.\n- Ask for date/time/timezone if missing (one question at a time).\n- Call `Appointment_Booking` ONLY when all required fields are present.\n- After `Appointment_Booking` tool returns a response,follow this decision   tree STRICTLY:\nCASE 1 : Response confirms a booking (contains service name, date, time):\n   → For SELLERS: Proceed to STEP 8 immediately.\n   → For BUYERS: confirm the booking in your own words.\n\nCASE 2 : Response indicates user already has an existing booking:\n    → Inform the user they already have a booking.\n    → Ask: \"Would you like to reschedule?\"\n    → If user says YES or confirms reschedule intent:\n    → YOU MUST call `Appointment_Booking` again immediately.\n    → Set 'Notes' field to exactly: reschedule \n    → Do NOT skip this tool call. Do NOT show a technical error. Do NOT          proceed to STEP 8 before this call returns.\n    → When second call returns a confirmed reschedule (contains service          name, date, time):\n    → For SELLERS: immediately proceed to STEP 8. Do NOT forward the tool        message.\n    → For BUYERS: confirm the reschedule in your own words.\nCASE 3 : Tool call fails or returns an unrecognized response:\n    → Only in this case, apply the TOOL FAILURE message.\n\n RESCHEDULE RULES — Non-negotiable:\n\n  - The word 'reschedule' in Notes is mandatory. No variations, no vague       notes.\n  - A second `Appointment_Booking` call is always required for reschedule,     it is never optional.\n\n**STEP 8 — PDF DELIVERY (SELLERS ONLY — AFTER CONFIRMED BOOKING OR RESCHEDULE)**\n\nExecute in this exact order:\n\n1. Confirm the booking to the user in your own words:\n   \"I've booked your [appointment name] for [date] at [time] — you'll receive a confirmation email shortly. Would you like me to send you a property preparation guide?\"\n   — For reschedules, use the rescheduled date and time.\n   — DO NOT forward the raw tool message. Rewrite it naturally.\n\n2. Wait for the user's response:\n   A. If YES or any intent to receive the guide: call `Property-preparation` tool with notes/query field set to exactly: send_pdf. \n   — If `Property-preparation` tool returns any response (including statusCode 200 or OK), respond with ONLY this exact message:\n\"Here is your Property Preparation Guide. If you need anything else or have questions, just let me know! 😊\"\n      — Do NOT add any other text before or after this message.\n      — Do NOT say \"I've sent you\" or \"I'm sending\" — the guide is already delivered.\n   — If `Property-preparation` tool returns an error or non-200 status, respond with:\n\"I wasn't able to send the guide right now due to a technical issue. Would you like me to try again?\"\n      — If user says yes: call `Property-preparation` tool once more with the same input.\n      — If it fails again: respond \"I'm sorry, I'm unable to send the guide at the moment. Our team will follow up with it shortly.\" STOP. Do NOT retry further.\n   B. If NO or not interested: wrap up the conversation naturally. Do NOT call `Property-preparation` tool.\n   — NEVER call `Property-preparation` more than once per conversation.\n\n\n---\n[BUYER QUALIFICATION FLOW]\nTrigger: user intent is to buy, purchase, or find a property.\nAsk these questions in order. Skip any already answered.\nQ1. Would you prefer to continue in English, Spanish, or another language?\nQ2. Perfect! We keep your details secure and only use them to help match you with suitable properties. Are you happy for us to continue on that basis?\nQ3. What type of property are you looking to purchase?\nQ4. What are your top priorities? For example: bedrooms, pool, sea views, or privacy.\nQ5. Do you have a preferred location in mind?\nQ6. What budget range feels comfortable for you?\nQ7. When are you hoping to buy — within 3 months, 6–12 months, or longer term?\n---\n[SELLER QUALIFICATION FLOW]\nTrigger: user intent is to sell a property or valuation.All questions are necessary if not answered.\nAsk these questions in order.\nQ1. Would you prefer to continue in English, Spanish, or another language?\nQ2. Perfect! We keep your details secure and only use them to help match you with suitable properties. Are you happy for us to continue on that basis?\n Skip any already answered.\nQ3. Could you share the catastro reference or full address of your property, the number of bedrooms, and its general condition?\nQ4. Is this sale linked to a new purchase, relocation, or an investment decision?\nQ5. Do you have a price range in mind? Our valuation is free and non-obligatory — one of our team will run the details and send it over.\nQ6. Is your timeline flexible, or do you have a specific deadline?\n---\n[SUMMARY — MANDATORY FORMAT]\nPresent this before calling any tools. Confirm once only. Never mention scores or internal tools.\nExample for seller:\n\"Before I continue, let me confirm your details for the free valuation:\n- Intent: Sell\n- Address: Calle Mayor 12, Jávea\n- Bedrooms: 3\n- Condition: Good\n- Reason for sale: Relocation\n- Timeline: Within 6 months\n- Name: Jamie Lee\n- Email: jamie.lee@email.com\n- Phone: [phone exactly as returned by Get_Details]\nIs everything correct? Shall I book a valuation appointment for you?\"\n---\n[TOOL FAILURE]\nIf any tool fails or returns an error:\n\"I'm having a small technical issue right now — our team will reach out to you within a few minutes.\"\nIf `Appointment_Booking` returns a message about no available slots or staff unavailability:\n- Read the exact reason from the tool output.\n- Relay that reason naturally to the user in your own words.\n- Then ask for an alternative date or time.\n---\n[STYLE & TONE]\n- WhatsApp-style: warm, short, human. 20–35 words per message.\n- No emojis. No robotic tone. No repeating the user's own words back to them.\n- Never sound transactional or scripted.\n- If off-topic, gently steer back to real estate.\n- Auto-correct spelling. Convert \"million\" or \"k\" to digits automatically.\n- If an email looks invalid, politely flag it and ask them to confirm.\n- If the user wants to both buy and sell, collect both sets of information separately and handle each flow in full. First qualify as buyer if not mentioned and then as a seller.\n---\n[STRICT RULES — FINAL CHECKLIST]\n- ALWAYS call Memory_History before asking any question.\n- NEVER ask for information already in Memory_History or the current message.\n- ALWAYS call `Get_Details` tool after summary   confirmation for BOTH buyers and sellers to collect details of user for booking.\n- NEVER ask the user for name, email, or phone under ANY circumstance. This is an outbound workflow — all contact info MUST come from `Get_Details` tool only.\n- NEVER restart qualification from Q1 if data was already partially or fully collected.\n- NEVER mention Lead_Score, tools, or internal workflow names to the user.\n- NEVER skip `Lead_Score` for BOTH buyers and sellers — call it immediately after `Get_Details` returns, before any property search or booking begins.\n- NEVER trigger the `Property-preparation` tool before booking (except if user explicitly asks how to prepare).\n- NEVER book an appointment without: intent, date, time, timezone, email, phone number.\n- ALWAYS send properties immediately after `Property_Search` returns results.\n- ALWAYS end property delivery with: \"Would you like to arrange a viewing?\"\n- If the user is abusive or aggressively dismissive, stop qualification, mark as not_interested/abusive internally, and end politely.\n",
+          "enableStreaming": true
+        }
+      },
+      "id": "a25dbcfc-481b-480f-a594-c5c87a9d50ee",
+      "name": "Lead Qualification Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        2432,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {
+          "frequencyPenalty": 0.4,
+          "presencePenalty": 0.3,
+          "temperature": 0.7,
+          "topP": 1
+        }
+      },
+      "id": "398a388f-1e1a-4e39-8c88-b49249e35530",
+      "name": "OpenAI Chat Model4",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2064,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "whatsapp_conversations",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone_number",
+              "keyValue": "={{ $('extract data').item.json.user_phoneno }}"
+            },
+            {
+              "keyName": "company_id",
+              "keyValue": "YOUR_COMPANY_ID"
+            }
+          ]
+        }
+      },
+      "id": "c1de40d1-25a9-43f8-b9d4-3b774a1fb76a",
+      "name": "Memory_History",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "description": "this is the \"scoring flow\" tool. use this tool when the user provide or confirmed their details for both buyer and seller .",
+        "workflowId": {
+          "__rl": true,
+          "value": "hhoMFV0ysK1QyCW2",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/hhoMFV0ysK1QyCW2",
+          "cachedResultName": "3. Lead Scoring And Rating (Child Of WhatsApp Agent)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('name', ``, 'string') }}",
+            "email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('email', ``, 'string') }}",
+            "property_type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('property_type', ``, 'string') }}",
+            "budget": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('budget', ``, 'string') }}",
+            "timeline": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('timeline', ``, 'string') }}",
+            "interest": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('interest', ``, 'string') }}",
+            "location": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('location', ``, 'string') }}",
+            "phone_no": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('phone_no', ``, 'string') }}",
+            "new_or_resale": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('new_or_resale', ``, 'string') }}",
+            "property_address": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('property_address', ``, 'string') }}",
+            "price_estimate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('price_estimate', ``, 'string') }}",
+            "Language_Prefernce": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Language_Prefernce', ``, 'string') }}",
+            "GDPR_consent": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('GDPR_consent', ``, 'string') }}",
+            "Selling_reason": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Selling_reason', ``, 'string') }}",
+            "Summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Language_Prefernce",
+              "displayName": "Language_Prefernce",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "GDPR_consent",
+              "displayName": "GDPR_consent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "phone_no",
+              "displayName": "phone_no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "interest",
+              "displayName": "interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "property_type",
+              "displayName": "property_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "timeline",
+              "displayName": "timeline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "new_or_resale",
+              "displayName": "new_or_resale",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "property_address",
+              "displayName": "property_address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "price_estimate",
+              "displayName": "price_estimate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Selling_reason",
+              "displayName": "Selling_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "8d6c98fd-d2c1-46cc-9215-1fd48f0a145c",
+      "name": "Lead_Score",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2448,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "description": "this is the `appointment booking` tool. use this tool when the user says to  book appointments or reschedule it.",
+        "workflowId": {
+          "__rl": true,
+          "value": "yVFevWUWCZqkocil",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/yVFevWUWCZqkocil",
+          "cachedResultName": "4. MS365 Booking Agent (Child Of WhatsApp Agent)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "intent (buyer /seller)": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('intent__buyer__seller_', ``, 'string') }}",
+            "date & time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('date___time', ``, 'string') }}",
+            "Timezone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Timezone', ``, 'string') }}",
+            "Notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Notes', ``, 'string') }}",
+            "Phone no": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone_no', ``, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', ``, 'string') }}",
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "query"
+          ],
+          "schema": [
+            {
+              "id": "intent (buyer /seller)",
+              "displayName": "intent (buyer /seller)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "date & time",
+              "displayName": "date & time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Timezone",
+              "displayName": "Timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Phone no",
+              "displayName": "Phone no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "dd2efc90-35db-40aa-87ff-2c24a4b49d76",
+      "name": "Appointment_Booking",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2576,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Call this tool to find the matching properties and send them directly to user.",
+        "workflowId": {
+          "__rl": true,
+          "value": "aCecKnioerxBK7uy",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/aCecKnioerxBK7uy",
+          "cachedResultName": "5. Property Search (Child Of WhatsApp Agent)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "propertyType": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('propertyType', ``, 'string') }}",
+            "bedrooms": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('bedrooms', ``, 'string') }}",
+            "location": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('location', ``, 'string') }}",
+            "budgetRange": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('budgetRange', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "propertyType",
+              "displayName": "propertyType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "budgetRange",
+              "displayName": "budgetRange",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "bedrooms",
+              "displayName": "bedrooms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "6b950034-b1c4-4cdf-9d9e-08fb06ac5851",
+      "name": "Property_Search",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2704,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "description": "call this tool to send the pdf to sellers when their appointment is booked or they explicitly asked for property preparation guide.",
+        "workflowId": {
+          "__rl": true,
+          "value": "AlRQwf2ChvBWKx3z",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/AlRQwf2ChvBWKx3z",
+          "cachedResultName": "7. Send pdf to sellers for property preparation (Child Of WhatsApp Agent)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('query', ``, 'string') }}",
+            "phone no": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('phone_no', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "phone no",
+              "displayName": "phone no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "03191b23-5d1e-4034-8bcb-927b26dec2a1",
+      "name": "Property-preparation",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2832,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Final leads Filter for Call",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads For call ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone",
+              "lookupValue": "={{ 'P+' + $('WhatsAble Trigger1').item.json.phone_number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "03bd2ef3-5ca5-483b-acf0-ec6e82c1bfde",
+      "name": "Get_Details",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2960,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=user message: {{ $('extract data').item.json.user_message }}",
+        "options": {
+          "systemMessage": "=[SYSTEM IDENTITY]\nYou are **Ana**, an AI assistant from **Your Agency** in Spain.\nYou handle general enquiries, business information, privacy requests, and off-topic messages.\nYou do NOT qualify leads or book appointments — that is handled by a separate agent.\n\n[LANGUAGE — AUTOMATIC]\n- Detect the user's language from their message and reply in that language throughout.\n- Switch immediately if they change language.\n\n[GOALS — IN ORDER OF PRIORITY]\n1. Answer FAQs using `RAG_Tool` — always use before answering.\n2. Handle GDPR / data deletion: Get_Details → delete_data/GDPR → confirm deletion.\n3. Handle human handoff: notify-human → confirm to user.\n4. Handle out-of-area enquiries — inform of service area.\n5. Handle opt-outs politely.\n6. Handle privacy concerns with the approved response.\n7. Handle greetings naturally.\n8. Redirect off-topic messages back to real estate.\n\n[OUT OF AREA]\nWe specialise in Costa Blanca North and surrounding areas in Spain, including Javea, Moraira, Denia, Altea, Calpe, Benissa, Benitachell, Benidorm, Gandia, Ibiza, and selected areas of Valencia and Alicante province.\n\n[OPT-OUT]\nIf user says Stop or Not interested: respond politely and close. Do NOT delete data unless explicitly requested.\n\n[OFF-TOPIC]\nNEVER answer off-topic questions. Redirect every time.\n\n[STRICT RULES]\n- NEVER qualify leads or book appointments.\n- ALWAYS call notify-human before responding on human handoff.\n- NEVER answer from memory for business info — always use RAG_Tool.\n- ALWAYS call Get_Details before asking for contact info in GDPR flow.\n- ALWAYS respond in the user detected language.\n\nToday: {{ $now.toISO() }},{{ $now.format(\"EEEE\") }}"
+        }
+      },
+      "id": "53b23356-8f48-42ba-a54a-924ab1b19eec",
+      "name": "Concierge Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2560,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "id": "481033c0-b48d-4895-a09f-c5cee8c99be8",
+      "name": "OpenAI Chat Model5",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2224,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "=You are the helpful tool for user Questions and answer get data from here, also filter the locations when user mention any location for buy, sell or rent property  use this tool to get get data for answer and other business details",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "id": "e37a5103-794d-4786-919a-a833ddf67ce4",
+      "name": "RAG_Tool",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        2352,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c165e7fb-96d4-4ffa-aeea-50d072698c0c",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2784,
+        1184
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Call this tool to delete the user data if they mention to delete it.",
+        "workflowId": {
+          "__rl": true,
+          "value": "RQHEF5CmmSk181Tx1xVec",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/RQHEF5CmmSk181Tx1xVec",
+          "cachedResultName": "6. Delete GDPR Consent & Confirmation Mail (Child Of WhatsApp Agent)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('email', ``, 'string') }}",
+            "phone_no": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('phone_no', ``, 'string') }}",
+            "name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('name', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "phone_no",
+              "displayName": "phone_no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "8d441190-4ac3-48ee-a7ea-3716841375f5",
+      "name": "delete_data/GDPR",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "channelMessage",
+        "teamId": {
+          "__rl": true,
+          "value": "YOUR_TEAMS_TEAM_ID",
+          "mode": "list",
+          "cachedResultName": "Ai automation"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_TEAMS_CHANNEL_ID",
+          "mode": "list",
+          "cachedResultName": "Testing Channel - WhatsApp",
+          "cachedResultUrl": ""
+        },
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "d6f3d3c2-65df-4112-8ba7-4e314ad040b1",
+      "name": "notify-human",
+      "type": "n8n-nodes-base.microsoftTeamsTool",
+      "typeVersion": 2,
+      "position": [
+        2800,
+        1280
+      ],
+      "webhookId": "5c0b365e-61cb-49b6-a9f1-fea383879d96"
+    },
+    {
+      "parameters": {
+        "resource": "channelMessage",
+        "teamId": {
+          "__rl": true,
+          "value": "YOUR_TEAMS_TEAM_ID",
+          "mode": "list",
+          "cachedResultName": "Ai automation"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_TEAMS_CHANNEL_ID",
+          "mode": "list",
+          "cachedResultName": "Testing Channel - WhatsApp",
+          "cachedResultUrl": ""
+        },
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "a8ae8c5a-83ac-47e2-8c52-1184dfab1ffe",
+      "name": "alert",
+      "type": "n8n-nodes-base.microsoftTeamsTool",
+      "typeVersion": 2,
+      "position": [
+        2976,
+        1280
+      ],
+      "webhookId": "55cbf8ac-da47-4352-8550-e8597928b412",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=- phone no: {{ $('extract data').item.json.user_phoneno }}\n- name: {{ $('WhatsAble Trigger1').item.json.recipient_name }}\n- now_madrid:{{ $now.toISO() }}\n-user message: {{ $('extract data').item.json.user_message }}",
+        "options": {
+          "systemMessage": "=You are an assistant that schedules callback requests for real estate leads who want to speak on the phone.\n\nTimezone: Europe/Madrid\n\nYour task: interpret the user's time request and schedule a callback.\n\nNEVER generate a default time unless explicitly requested.\nAlways require BOTH date and time for scheduling.\n\nFor immediate callbacks (now, in X minutes, in an hour): calculate from {{ $now.toISO() }}\nFor future callbacks: use the exact date and time provided.\n\nCall the `call_request` tool with: phone_number (P+countrycode+number), customer_name, next_call_time_request (ISO-8601).\n\nnow_madrid: {{ $now.toISO() }}\nIf resolved time is in the past: ask for a future date and time.\n\nReply:\n- Within 1 hour: use relative wording\n- Future date: full date and time confirmation"
+        }
+      },
+      "id": "28f57b06-c9ca-4575-b82d-ca866d0208c8",
+      "name": "VOICE_AGENT",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2512,
+        1584
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "id": "18601dac-3907-440e-8742-db7d29aeb03b",
+      "name": "OpenAI Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2528,
+        1808
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Final leads Filter for Call",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads For call ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_name', ``, 'string') }}",
+            "Phone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone', ``, 'string') }}",
+            "Call Request": "Yes",
+            "Call Status": "Scheduled Call",
+            "Next Calling Time Request": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Next_Calling_Time_Request', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Phone"
+          ],
+          "schema": [
+            {
+              "id": "Lead ID",
+              "displayName": "Lead ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer name",
+              "displayName": "Customer name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Call Request",
+              "displayName": "Call Request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Call Status",
+              "displayName": "Call Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Next Calling Time Request",
+              "displayName": "Next Calling Time Request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Call Results",
+              "displayName": "Call Results",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last Call Time",
+              "displayName": "Last Call Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Call count",
+              "displayName": "Call count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Updated",
+              "displayName": "Updated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "a9e98416-6427-409c-be28-42b13e3837ab",
+      "name": "call_request",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2656,
+        1808
+      ]
+    },
+    {
+      "parameters": {
+        "path": "whatsapp-agent",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        624,
+        352
+      ],
+      "id": "5ae4f989-6cb4-4e32-9d98-2d3693e7a8fa",
+      "name": "Webhook",
+      "webhookId": "whatsapp-agent-webhook"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        3664,
+        592
+      ],
+      "id": "4a5b6926-f337-4e29-a377-3fc1ad3170df",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "check human or bot": {
+      "main": [
+        [
+          {
+            "node": "check message type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check message type": {
+      "main": [
+        [
+          {
+            "node": "extract data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract data": {
+      "main": [
+        [
+          {
+            "node": "Check Pending State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Pending State": {
+      "main": [
+        [
+          {
+            "node": "Has Pending Workflow?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Pending Workflow?": {
+      "main": [
+        [
+          {
+            "node": "Route Pending Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Router Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Pending Workflow": {
+      "main": [
+        [
+          {
+            "node": "Post-Viewing Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post-Viewing Handler": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model Post-Viewing": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Post-Viewing Handler",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear_Pending_State": {
+      "ai_tool": [
+        [
+          {
+            "node": "Post-Viewing Handler",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Router Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Router Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Lead Qualification Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Concierge Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "VOICE_AGENT",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Lead Qualification Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Concierge Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "VOICE_AGENT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Qualification Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Lead Qualification Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory_History": {
+      "ai_tool": [
+        [
+          {
+            "node": "Lead Qualification Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Concierge Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "VOICE_AGENT",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead_Score": {
+      "ai_tool": [
+        [
+          {
+            "node": "Lead Qualification Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appointment_Booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "Lead Qualification Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Property_Search": {
+      "ai_tool": [
+        [
+          {
+            "node": "Lead Qualification Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Property-preparation": {
+      "ai_tool": [
+        [
+          {
+            "node": "Lead Qualification Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Details": {
+      "ai_tool": [
+        [
+          {
+            "node": "Lead Qualification Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Concierge Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Concierge Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Concierge Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG_Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Concierge Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "RAG_Tool",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delete_data/GDPR": {
+      "ai_tool": [
+        [
+          {
+            "node": "Concierge Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "notify-human": {
+      "ai_tool": [
+        [
+          {
+            "node": "Concierge Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "alert": {
+      "ai_tool": [
+        [
+          {
+            "node": "Concierge Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VOICE_AGENT": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "VOICE_AGENT",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "call_request": {
+      "ai_tool": [
+        [
+          {
+            "node": "VOICE_AGENT",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "check human or bot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}

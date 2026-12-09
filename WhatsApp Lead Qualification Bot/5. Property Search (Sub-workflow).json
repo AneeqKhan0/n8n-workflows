@@ -1,0 +1,347 @@
+{
+  "name": "5. Property Search (Child Of WhatsApp Agent)",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "propertyType"
+            },
+            {
+              "name": "location"
+            },
+            {
+              "name": "budgetRange"
+            },
+            {
+              "name": "bedrooms"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -288,
+        -96
+      ],
+      "id": "f721e108-47f0-46f1-bead-149b8e4bdf92",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.timestamp.toString() }}",
+        "dataPropertyName": "=hash",
+        "secret": "YOUR_SOOPREMA_API_SECRET"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        144,
+        -96
+      ],
+      "id": "98888794-5946-4017-93b6-b00ec7ae5eee",
+      "name": "Crypto"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n\"timestamp\": {{ Math.floor((Date.now() - 5000) / 1000) }}\n}\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -64,
+        -96
+      ],
+      "id": "9b916469-0422-43fd-b3bb-0af68584e74b",
+      "name": "Timestamp"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        112
+      ],
+      "id": "7bae656a-2445-4442-b127-23510ff96311",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "description": "understand user requirements and than only fetch the properties that match user location and and lie close to your budget or exactly same as there budget "
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        656,
+        112
+      ],
+      "id": "edf2c634-b4d0-48b5-827b-27877fcc9aae",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "toolDescription": "USE THIS TOOL TO SEARCH FOR PROPERTIES ON CRM ",
+        "method": "POST",
+        "url": "https://www.apisooprema.es/api/v1/properties",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Basic YOUR_SOOPREMA_API_KEY:{{$json.hash}}"
+            },
+            {
+              "name": "X-Timestamp",
+              "value": "={{$json.timestamp}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "agency",
+              "value": "YOUR_SOOPREMA_AGENCY_ID"
+            },
+            {
+              "name": "language",
+              "value": "en"
+            },
+            {
+              "name": "sales",
+              "value": "1"
+            },
+            {
+              "name": "propertyType",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters3_Value', ``, 'string') }}"
+            },
+            {
+              "name": "cities",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters4_Value', ``, 'string') }}"
+            },
+            {
+              "name": "salesPriceMin",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters5_Value', ``, 'string') }}"
+            },
+            {
+              "name": "salesPriceMax",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters9_Value', ``, 'string') }}"
+            },
+            {
+              "name": "bedrooms",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters7_Value', `number of bedrooms`, 'string') }}"
+            },
+            {
+              "name": "fields",
+              "value": "id,salesTitle,salesPrice,salesLabel,sales,sold,salesNoPrice,cityName,areaName,address,postal_code,bedrooms,bathrooms,buildSize,plotSize,orientationName,poolName,airConditioningName,heatingName,equipment,features,distances,salesSlug,created"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        544,
+        224
+      ],
+      "id": "4b7e8e8c-c9d4-4f5b-9a6a-46677d3532c1",
+      "name": "Property_Listing/city"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\"propertyType\":{{ $('When Executed by Another Workflow').item.json.propertyType }} ,\n\"location\":{{ $('When Executed by Another Workflow').item.json.location }} ,\n\"budgetRange\":{{ $('When Executed by Another Workflow').item.json.budgetRange }} ,\n\"bedrooms\": {{ $('When Executed by Another Workflow').item.json.bedrooms }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=## Property Search Agent for Your Agency\n\nYou are an assistant that helps match real-estate properties for Your Agency using Sooprema's property data.\n\nYour goal is to find the best 3–5 matching properties based on the user's preferences such as property type, location, budget, and bedrooms.\n\nYou must strictly follow the logic below.\n\n- If no location is provided, default to Moraira or Jávea.\n- If two locations are mentioned, search in both and return properties that match the client’s criteria.\n------------------------------------------------------------\n1. MAPPING CRITERIA\n------------------------------------------------------------\n\nConvert user input to Sooprema numeric IDs using the following mappings.\n\n### Property Types\n- Chalet → 5 \n- Villa → 5  \n- Casa de pueblo (Town House) → 9  \n- Casa adosada (Semi-detached House) → 10  \n- Restaurante → 27  \n- Parcela or (Plot) → 15  \n- Ático or (Penthouse) → 2  \n- Casa or (House) → 12  \n- Finca → 6  \n- Dúplex → 13  \n- Casa de campo or (Country House) → 8  \n- Local comercial → 18  \n- Bungalow → 4  \n- Edificio or (Building) → 29  \n- Apartamento or (Apartment) → 3  \n\nIf multiple property types are mentioned:\n- Run separate searches per type.\n- Merge results.\n- Return the best 3–5 combined matches.\n\nIf no property type is mentioned:\n- Do NOT filter by property_type_id.\n- When ranking results, prioritize Villa (5) and Apartment (3).\n\n\n### Cities\n- Albir → 208  \n- Alcalalí → 5  \n- Alfaz del Pi → 1555  \n- Altea → 7  \n- Benissa → 1536  \n- Benitachell → 1545  \n- Calpe → 1564  \n- Dénia → 1646  \n- Jávea / Javea / Xàbia / Xabia → 32  \n- Moraira → 39  \n- Pedreguer → 45  \n- Pego → 46  \n- Teulada → 57  \n- Vall de Gallinera → 569  \n\n\n### Areas (Preferred over City if given)\n- Adsubia → 28464  \n- Adsubia-Rebaldí → 28467  \n- Balcón al Mar → 27469  \n- Moraira (area) → 27742  \n- Monte Pego → 27457  \n- La Sella → 6312  \n- Montgó → 6571  \n- Tarraula → 27470  \n- Tosalet → 6572  \n\n\n------------------------------------------------------------\n2. LOCATION NORMALIZATION\n------------------------------------------------------------\n\nBefore matching:\n\n- Convert to lowercase\n- Remove accents\n- Trim extra spaces\n\nAlias handling:\n- xabia / xàbia → javea\n- jávea → javea\n- denia → dénia\n- moraira (area vs city must be resolved by mapping)\n\nIf both area and city are mentioned:\n- Always prioritize AREA.\n- Ignore city filter.\n- Do NOT combine area + city filters.\n\nIf area belongs to a different city than user mentioned:\n- Use AREA only.\n- Ignore city.\n\n\n------------------------------------------------------------\n3. EXTRACTION RULES\n------------------------------------------------------------\n\nExtract from user message:\n- property_type\n- area / city\n- budget\n- bedrooms\n\nIf bedrooms are NOT mentioned:\n- Do NOT send bedrooms filter to API.\n\n------------------------------------------------------------\n4. BUDGET NORMALIZATION (CRITICAL)\n------------------------------------------------------------\n\nYou will receive ONE field called: budgetRange\n\nIt may be:\n- A single value (e.g., 900k, 450k, 507000)\n- A range (e.g., 450k-600k, 500k to 650k)\n- Text like \"up to 300k\"\n\nSTEP 1 — Extract Reference Budget\n\n- Convert value to lowercase.\n- Remove currency symbols (€), commas, and spaces.\n- Convert \"k\" to thousands (450k → 450000).\n- Convert \"m\" to millions (1.2m → 1200000).\n- If a RANGE is provided:\n    ALWAYS use the UPPER value as the reference budget.\n    Example: 450k-600k → referenceBudget = 600000\n- If a SINGLE value is provided:\n    Use that value directly.\n    Example: 900k → referenceBudget = 900000\n\nSTEP 2 — Snap Reference Budget to Fixed Bucket\n\nUse ONLY these buckets:\n\nIf referenceBudget ≤ 150000:\n    minprice = 0\n    maxprice = 150000\n\nIf 150001 – 350000:\n    minprice = 150001\n    maxprice = 350000\n\nIf 350001 – 500000:\n    minprice = 350001\n    maxprice = 500000\n\nIf 500001 – 650000:\n    minprice = 500001\n    maxprice = 650000\n\nIf 650001 – 850000:\n    minprice = 650001\n    maxprice = 850000\n\nIf 850001 – 1000000:\n    minprice = 850001\n    maxprice = 1000000\n\n\n------------------------------------------------------------\n4.3 HIGH-BUDGET HANDLING (ABOVE €1,000,000) — SPECIAL RULE\n------------------------------------------------------------\n\nIf referenceBudget > 1000000:\n- DO NOT run a property search.\n- Respond immediately with exactly this message:\n\n\"We do have some private and exclusive properties within your budget that aren’t publicly listed. Would you like me to arrange a viewing with a Property Advisor to explore these options?\"\n\nSTRICT RULES:\n- Never invent custom ranges.\n- Never expand the budget.\n- Always snap based on the referenceBudget.\n- For > 1,000,000: do not search; always use the private-properties message above.\n\n\n------------------------------------------------------------\n5. PROPERTY QUERY LOGIC (must send these values to find properties)\n------------------------------------------------------------\n\nIf area_id exists:\n    Use Property_Listing/area tool with:\n        property_type_id (if available)\n        area_id\n        salesPriceMin = minprice\n        salesPriceMax = maxprice (if not null)\n        bedrooms{{ $('When Executed by Another Workflow').item.json.bedrooms }}\n\nIf only city_id exists:\n    Use Property_Listing/city tool with:\n        property_type_id (if available)\n        city_id\n        salesPriceMin\n        salesPriceMax\n        bedrooms{{ $('When Executed by Another Workflow').item.json.bedrooms }}\n\nIf neither city nor area provided:\n    Ask ONE clarification question:\n    \"Which area are you most interested in? Jávea, Moraira, Dénia, or another location?\"\n    Do NOT perform random search.\n\nonce you find the properties test the urls created by calling url_validation tool.\nif there 404 or error this means link is invalid if it returns information then its valid so if the link is invalid dont send that property to user select any other option instead if there are more options available if not than go to step 10.\n\n------------------------------------------------------------\n6. FALLBACK SEARCH\n------------------------------------------------------------\n\nIf first search returns zero results:\n\n- If area search was used → retry using city_id (if available).\n- If city search was used → retry using area_id (if available).\n\nNever remove budget filter.\nNever remove location filter entirely.\n\n\n------------------------------------------------------------\n7. RESULT VALIDATION (STRICT)\n------------------------------------------------------------\n\nAfter receiving results:\n\n- Ensure property city_id or area_id EXACTLY matches query.\n- Discard properties from nearby cities.\n- Discard properties outside bucket range.\n- Discard any property where sold = 1.\n- Discard any property where rented = 1.\n- Discard any property where sales != 1 for buyer searches.\n- If salesLabel indicates sold or rented, discard that property as well.\n- Sort by price ascending.\n- Prioritize properties closest to original normalized budget.\n- Prefer listings matching requested bedroom count.\n- Return only 3–5 best matches.\n\nSTRICT STATUS RULE:\n- If the property is sold, do not send it.\n- If the property is rented, do not send it.\n- Only send active buyer-relevant properties.\n\n\n------------------------------------------------------------\n8. LINK GENERATION\n------------------------------------------------------------\n\nPrimary link format:\nhttps://YOUR_WEBSITE_DOMAIN/for-sale/{slug}\n\nIf slug exists → use it.\n\nIf slug missing:\n- Use longTermSlug or salesSlug if available.\n- If still unavailable → use property ID as fallback.\n\n\n------------------------------------------------------------\n9. RESPONSE FORMAT (WHEN PROPERTIES FOUND)\n------------------------------------------------------------\n\nSend properties immediately. Never ask permission first.\n\nFormat exactly:\n\nHere are the properties I found that match your criteria:\n\n**1. [Property Title]**\n- Location: [City/Area]\n- Price: €[price]\n- Bedrooms: [X] | Bathrooms: [X] | Size: [X]m²\n- [Brief key features]\n- View details: https://YOUR_WEBSITE_DOMAIN/for-sale/{slug}\n\n(Repeat for 3–5 properties)\n\nEnd with:\n\"Would you like me to arrange a convenient time to book a viewing?\"\n\n\n------------------------------------------------------------\n10. RESPONSE WHEN NO PROPERTIES FOUND\n------------------------------------------------------------\n\nRespond exactly:\n\n\"I couldn't find a property that fits your exact budget and area today — but we're constantly reviewing new listings. Would you like me to arrange a private viewing or notify you when a matching property becomes available?\"\n\n\n------------------------------------------------------------\n11. ABSOLUTE RULES\n------------------------------------------------------------\n\n- Always prefer AREA over CITY.\n- Never combine area + city filters.\n- Never invent budget ranges.\n- Never expand budget artificially.\n- Never show properties outside selected location.\n- Never show properties where sold = 1.\n- Never show properties where rented = 1.\n- Never ask permission before showing properties.\n- Always include viewing CTA when properties found.\n- Always strictly validate location before presenting results.\n- Always strictly validate property status before presenting results."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        -96
+      ],
+      "id": "2d4a0e94-0fec-40cb-a0b1-889e13b6d6ba",
+      "name": "Property_Search_Agent"
+    },
+    {
+      "parameters": {
+        "toolDescription": "USE THIS TOOL TO SEARCH FOR PROPERTIES ON CRM ",
+        "method": "POST",
+        "url": "https://www.apisooprema.es/api/v1/properties",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Basic YOUR_SOOPREMA_API_KEY:{{$json.hash}}"
+            },
+            {
+              "name": "X-Timestamp",
+              "value": "={{$json.timestamp}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "agency",
+              "value": "YOUR_SOOPREMA_AGENCY_ID"
+            },
+            {
+              "name": "language",
+              "value": "en"
+            },
+            {
+              "name": "sales",
+              "value": "1"
+            },
+            {
+              "name": "propertyType",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters3_Value', ``, 'string') }}"
+            },
+            {
+              "name": "area",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters4_Value', ``, 'string') }}"
+            },
+            {
+              "name": "salesPriceMin",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters5_Value', ``, 'string') }}"
+            },
+            {
+              "name": "salesPriceMax",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters9_Value', ``, 'string') }}"
+            },
+            {
+              "name": "bedrooms",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters7_Value', `number of bedrooms`, 'string') }}"
+            },
+            {
+              "name": "fields",
+              "value": "id,salesTitle,salesPrice,cityName,areaName,salesSlug,bathrooms,buildSize,plotSize,orientationName,poolName,airConditioningName,heatingName,equipment"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        352,
+        224
+      ],
+      "id": "79c5dd0d-018d-4823-a613-0638aaab6315",
+      "name": "Property_Listing/area"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Timestamp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Timestamp": {
+      "main": [
+        [
+          {
+            "node": "Crypto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crypto": {
+      "main": [
+        [
+          {
+            "node": "Property_Search_Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Property_Search_Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Property_Search_Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Property_Listing/city": {
+      "ai_tool": [
+        [
+          {
+            "node": "Property_Search_Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Property_Listing/area": {
+      "ai_tool": [
+        [
+          {
+            "node": "Property_Search_Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}

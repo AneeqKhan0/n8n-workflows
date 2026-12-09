@@ -1,0 +1,425 @@
+{
+  "name": "6. Delete GDPR Consent & Confirmation Mail (Child Of WhatsApp Agent)",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "lead_store",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "eq",
+              "keyValue": "={{ $json.phone_no }}"
+            },
+            {
+              "keyName": "email",
+              "condition": "eq",
+              "keyValue": "={{ $json.email }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        272,
+        16
+      ],
+      "id": "f8341c92-0fbd-407e-a1b6-27202699bd31",
+      "name": "Delete a row"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Final leads Filter for Call",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1203366962,
+          "mode": "list",
+          "cachedResultName": "Qualified Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit#gid=1203366962"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone",
+              "lookupValue": "={{ $('When Executed by Another Workflow').item.json.phone_no }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        176,
+        176
+      ],
+      "id": "9a518b74-4cc2-4e08-af27-27f27452cab4",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Final leads Filter for Call",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1203366962,
+          "mode": "list",
+          "cachedResultName": "Qualified Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit#gid=1203366962"
+        },
+        "startIndex": "={{ $json.row_number }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        16
+      ],
+      "id": "9f73d009-d806-4e81-a0df-5738627a36fe",
+      "name": "Delete rows or columns from sheet"
+    },
+    {
+      "parameters": {
+        "content": "## Send Deletion Emails to Admin & User\n",
+        "height": 592,
+        "width": 768,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        528,
+        -64
+      ],
+      "id": "da49b0e8-af56-4d91-9a21-298f59f31b67",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "toRecipients": "={{ $('When Executed by Another Workflow').item.json.email }}",
+        "subject": "Confirmation of Your Data Deletion Request",
+        "bodyContent": "=Dear {{ $('When Executed by Another Workflow').item.json.name }},\n\nWe have successfully processed your request to delete your personal data from our database.\n\nYour information has now been permanently removed in accordance with GDPR regulations.\n\nYour privacy is important to us. If you have any questions, please contact us at: YOUR_ADMIN_EMAIL\n\nWarm regards,\n\nAna\nYour Agency\nYOUR_OFFICE_ADDRESS",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        368
+      ],
+      "id": "ce175d51-628a-47b8-8a19-6bfbc1988dd7",
+      "name": "Send a message",
+      "webhookId": "4334a69d-fd06-4be2-9d7e-893779a851dd"
+    },
+    {
+      "parameters": {
+        "toRecipients": "YOUR_ADMIN_EMAIL",
+        "subject": "=Confirmation of Data Deletion Request from {{ $('When Executed by Another Workflow').item.json.name }}",
+        "bodyContent": "=Dear Admin,\n\nWe have successfully processed the data-deletion request submitted by {{ $('When Executed by Another Workflow').item.json.name }}\n\nBelow are the details of the customer:\n\nCustomer Contact Information:\nName: {{ $('When Executed by Another Workflow').item.json.name }}\nPhone: {{ $('When Executed by Another Workflow').item.json.phone_no }}\nEmail: {{ $('When Executed by Another Workflow').item.json.email }}\n\nAll personal information associated with this individual has now been permanently removed from our systems, in full compliance with GDPR regulations and our internal privacy procedures.\n\nWarm regards,\n\nAna\nYour Agency\nYOUR_OFFICE_ADDRESS",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        16
+      ],
+      "id": "06d011a6-9b5a-4936-aef7-627fc9bf7a2f",
+      "name": "Email Send To Admin",
+      "webhookId": "4334a69d-fd06-4be2-9d7e-893779a851dd"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f0fddad8-a0e5-49c9-b02b-8bac35b13b9a",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        208
+      ],
+      "id": "4da751de-6c19-4c20-8947-423d55e901ac",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "content": "## Delete data Request and Delete Data in Database and CRM\n",
+        "height": 592,
+        "width": 784,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        -64
+      ],
+      "id": "596aafd5-41ce-4799-847d-260bef5be07c",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "email"
+            },
+            {
+              "name": "phone_no"
+            },
+            {
+              "name": "name"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        192
+      ],
+      "id": "1690eb04-e081-4db7-bfcf-3f3f7a19372f",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6d00cdbb-5198-4ac1-bc6c-1fc27bdc314b",
+              "leftValue": "={{ $json.Phone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        352,
+        176
+      ],
+      "id": "430a039c-fb34-423e-9ab7-640430128d37",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8017527f-8c4b-49f6-bfb4-ba7544b1c285",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "84762b11-ee9c-4b60-ac20-7cad0d8ef036",
+              "leftValue": "={{ $json.phone_no }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "1ace3290-e81f-4a60-a871-dc4211873dd6",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -32,
+        192
+      ],
+      "id": "249345b6-8d62-49ad-87c1-2e04776f8df5",
+      "name": "If2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete rows or columns from sheet": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Send To Admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Delete rows or columns from sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Send To Admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Delete a row",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Delete a row": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}

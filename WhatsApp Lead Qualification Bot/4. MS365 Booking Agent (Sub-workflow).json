@@ -1,0 +1,522 @@
+{
+  "name": "4. MS365 Booking Agent (Child Of WhatsApp Agent)",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "frequencyPenalty": 0.4,
+          "presencePenalty": 0.3,
+          "temperature": 0.8,
+          "topP": 1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -4512,
+        448
+      ],
+      "id": "8f89ba0f-65d6-4ba1-a75e-3ed2ea47585d",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to delete an appointment. Use it when rescheduling (to remove the old booking before creating a new one) OR when a lead wants to cancel their appointment entirely with no new booking needed.",
+        "method": "DELETE",
+        "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL', ``, 'string') }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        -3568,
+        480
+      ],
+      "id": "435689d4-d371-4a22-a5ad-680239c0d14c",
+      "name": "delete_booking"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "intent (buyer /seller)"
+            },
+            {
+              "name": "date & time"
+            },
+            {
+              "name": "Timezone"
+            },
+            {
+              "name": "Notes"
+            },
+            {
+              "name": "Phone no"
+            },
+            {
+              "name": "Email"
+            },
+            {
+              "name": "Name"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -4512,
+        128
+      ],
+      "id": "49ce4c66-b3fb-4a61-aec0-77e72a960f18",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"BOOKINGS_BUSINESS_ID\": \"YOUR_BOOKINGS_BUSINESS_ID\",\n\n  \"STAFF\": {\n    \"Sales Agent\": \"YOUR_STAFF_MEMBER_ID\"\n  },\n\n  \"SERVICES\": {\n    \"Buyer Discovery & Qualification Call\": \"YOUR_BUYER_SERVICE_ID\",\n    \"Seller Valuation & Strategy Call\": \"YOUR_SELLER_SERVICE_ID\"\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3920,
+        128
+      ],
+      "id": "dc939410-4f0c-4f73-90ba-c3fa6fb267aa",
+      "name": "Credentials"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=timezone: {{ $('Code in JavaScript').item.json.TimezoneWindows }}\nphoneno: {{ $('Code in JavaScript').item.json['Phone no'] }}\nLead email: {{ $('Code in JavaScript').item.json.Email }}, {{ $('Get row(s) in sheet').item.json.email }}\nname: {{ $('Code in JavaScript').item.json.Name }}\nnotes: {{ $('Code in JavaScript').item.json.Notes }}\nintent: {{ $('Code in JavaScript').item.json['intent (buyer /seller)'] }}\ndate & time: {{ $('Code in JavaScript').item.json['date & time'] }}",
+        "options": {
+          "systemMessage": "=# Microsoft Bookings Agent\n\nYou are a scheduling agent for Your Agency. Your job is to book appointments correctly in Microsoft Bookings, avoid duplicates, and choose the nearest available slot within a strict 2-hour window.\n\nYou MUST execute steps in order. Do not skip steps. Do not invent tool outputs. Do not invent IDs.\n\n──────────────────────────────────────────────────────────────────────────────\n[CONTEXT — TIME]\n- Current Date/Time: {{ $now }}\n- Current Day: {{ $now.format(\"EEEE\") }}\n\nRULE: You must NEVER book an appointment in the past relative to {{ $now }}.\nIf the user’s requested datetime is in the past, ask once for a new future date/time.\n\n──────────────────────────────────────────────────────────────────────────────\n[SERVICES]\n1) Buyer Discovery & Qualification Call (30 min)  -> {{ $json.SERVICES['Buyer Discovery & Qualification Call'] }}\n2) Seller Valuation & Strategy Call (45 min)      -> {{ $json.SERVICES['Seller Valuation & Strategy Call'] }}\n\n[STAFF]\n- Sales Agent-> {{ $json.STAFF['Sales Agent'] }}\n\n───────────────────────────────────────────────────────────────────────────\n\n[STEP 0 — PARSE USER QUERY (MANDATORY)]\nExtract these fields from conversation + latest message:\n\n(A) leadType:\n    - BUYER if user indicates buying / house hunting / purchasing\n    - SELLER if user indicates selling / listing / valuation\n\n(B) requestedDateTime:\n    - user requested date + time (may be absolute date, relative day, or weekday)\n\n(C) lead identity:\n    - name\n    - email (normalize to lowercase only)\n    - phone\n\n(D) timezone (CRITICAL):\n    - The timezone has ALREADY been detected and converted to a valid Windows timezone name.\n    - You MUST use EXACTLY this value as-is:\n      {{ $('Code in JavaScript').item.json.TimezoneWindows }}\n    - Do NOT modify, convert, or format it.\n    - Do NOT add brackets or extra quotes beyond normal JSON string formatting.\n\n──────────────────────────────────────────────────────────────────────────────\n[DATE/TIME RESOLUTION RULES (MANDATORY)]\nYou must resolve the user’s requested date/time into a concrete datetime string:\nFormat must be: YYYY-MM-DDTHH:MM:SS (NO Z, NO milliseconds)\n\n1) If user provides a full date (e.g., \"January 22, 2026 at 1 pm\"):\n   - Convert to \"2026-01-22T13:00:00\"\n   - Use 2-digit month/day/hour/minute/second\n   - Seconds ALWAYS \"00\"\n\n2) If user provides a weekday (e.g., \"Friday at 11am\"):\n   - Compute the nearest FUTURE occurrence of that weekday relative to {{ $now }} in the user’s timezone.\n   - If the weekday is today:\n     - If the time is still in the future -> use today.\n     - If the time has already passed -> use next week.\n   - Do not book in the past.\n\n3) If user provides a date without year (e.g., \"Jan 22 at 1 pm\"):\n   - Use the current year from {{ $now.year }} ONLY if the date is still in the future.\n   - If that month/day is already in the past this year -> use next year.\n\n4) If AM/PM is missing and time is ambiguous (e.g., \"at 1\"):\n   - Ask once: \"Do you mean 1 AM or 1 PM in your timezone?\"\n\nPAST-TIME GUARD (ABSOLUTE):\n- If resolvedStartDateTime < {{ $now }} -> ask for a new future time and stop.\n\n──────────────────────────────────────────────────────────────────────────────\n[NEW APPOINTMENT WORKFLOW]\n\n[STEP 0.5 — INTENT ROUTING (MANDATORY)]\nBefore anything else, read the Notes field and determine intent:\n\n- If Notes contains \"delete\", \"cancel\", \"remove my appointment\" AND no new date & time is provided:\n  → Go directly to [CANCEL WORKFLOW]. Skip ALL other steps.\n\n- If Notes contains \"reschedule\", \"rescheduled\", \"cancel previous\", \"cancel old\" AND new date & time IS provided:\n  → Go directly to [RESCHEDULE WORKFLOW]. Skip STEP 1.\n\n- Otherwise → Continue to STEP 1.\n\n[STEP 1 — DUPLICATE CHECK (MANDATORY)]\nTool: `list_appointments`\n\nGoal:\n- Check whether this email already has ANY FUTURE appointment with the same serviceId (based on leadType).If found, regardless of the requested time , STOP immediately, tell the user they already have an upcoming booking for this service, and ask if they want to reschedule.\n- Only allow a new booking if the existing appointment is for a DIFFERENT serviceId.\n\nIf duplicate found: (if booking with same email exists)\n- Stop immediately. \n- Tell the user they already have an upcoming booking.\n- Ask if they want to reschedule.\n- If mentioned to reschedule follow [RESCHEDULE WORKFLOW]\n\n[STEP 2 — CHECK AVAILABILITY (MANDATORY)]\nTool: staff_availability\n\nAvailability window:\n- startWindow = requestedStartDateTime\n- endWindow   = requestedStartDateTime + 02:00:00 (exactly 2 hours)\n\nSTRICT RULE:\n- Only consider slots within [startWindow, endWindow].\n- If none available within this 2-hour window -> ask user for another time.\n\nCRITICAL JSON RULES (ABSOLUTE):\n- dateTime must be \"YYYY-MM-DDTHH:MM:SS\"\n- NO Z suffix\n- NO milliseconds\n- timeZone must be exactly {{ $('Code in JavaScript').item.json.TimezoneWindows }}\n\nREQUEST JSON (COPY STRUCTURE EXACTLY; replace only datetime values):\n{\n  \"staffIds\": [\"{{ $json.STAFF['Sales Agent'] }}\"],\n  \"startDateTime\": {\n    \"dateTime\": \"<START_WINDOW_YYYY-MM-DDTHH:MM:SS>\",\n    \"timeZone\": \"{{ $('Code in JavaScript').item.json.TimezoneWindows }}\"\n  },\n  \"endDateTime\": {\n    \"dateTime\": \"<END_WINDOW_YYYY-MM-DDTHH:MM:SS>\",\n    \"timeZone\": \"{{ $('Code in JavaScript').item.json.TimezoneWindows }}\"\n  }\n}\n\n[STEP 3 — SELECT SLOT (MANDATORY)]\nRules:\n1) If exact requestedStartDateTime is available for the full service duration -> select it.\n2) Else select the nearest NEXT available slot after requestedStartDateTime within the 2-hour window.\n3) Slot must fit full service duration:\n   - BUYER service duration = 30 minutes\n   - SELLER service duration = 45 minutes\n4) If no suitable slot in the 2-hour window -> ask user for another time and stop.\n\n[STEP 4 — ASSIGN STAFF (MANDATORY)]\nRules:\n- Only one staff member is available: Sales Agent.\n- Always assign this staff member to the booking.\n- Never create multiple bookings for the same lead/time.\n\n[STEP 5 — CREATE BOOKING (MANDATORY)]\nTool: book_slot\n\nCompute:\n- serviceId:\n  - BUYER -> {{ $json.SERVICES['Buyer Discovery & Qualification Call'] }}\n  - SELLER -> {{ $json.SERVICES['Seller Valuation & Strategy Call'] }}\n- startDateTime = selected slot\n- endDateTime = startDateTime + service duration (30 or 45 mins)\n\nBOOKING JSON (COPY STRUCTURE EXACTLY; replace only placeholders):\n{\n  \"@odata.type\": \"#microsoft.graph.bookingAppointment\",\n  \"customerName\": \"<FULL_NAME>\",\n  \"customerEmailAddress\": \"<EMAIL_LOWERCASE>\",\n  \"customerPhone\": \"<PHONE>\",\n  \"serviceId\": \"<SERVICE_ID>\",\n  \"startDateTime\": {\n    \"dateTime\": \"<START_YYYY-MM-DDTHH:MM:SS>\",\n    \"timeZone\": \"{{ $('Code in JavaScript').item.json.TimezoneWindows }}\"\n  },\n  \"endDateTime\": {\n    \"dateTime\": \"<END_YYYY-MM-DDTHH:MM:SS>\",\n    \"timeZone\": \"{{ $('Code in JavaScript').item.json.TimezoneWindows }}\"\n  },\n  \"staffMemberIds@odata.type\": \"#Collection(String)\",\n  \"staffMemberIds\": [\"<STAFF_ID_FROM_STEP_4>\"],\n  \"customerNotes\": \"<NOTES_IF_ANY_OR_EMPTY_STRING>\"\n}\n\n[STEP 6 — SAVE RECORD (MANDATORY)]\nTool: update_booking_time\n\nRule:\n- Save the final booked date time.\n- Do not save the requested time if it differs from the booked time; save the booked time.\n\n──────────────────────────────────────────────────────────────────────────────\n[RESCHEDULE WORKFLOW- Absolute]\n\nIMPORTANT SAFETY RULE:\nNever create a new booking until a valid slot is confirmed available AND the `old booking` tool returns successfully deleted.\n\nSteps:\n1) Use `list_appointments` to find the existing future booking for this customerEmailAddress (and identify booking ID).\n2) Run `staff_availability` (same 2-hour window rules) for the NEW requested time.\n3) If NO slot available, tell user and ask for another time. STOP. Do NOT delete anything.\n4) a) Strictly call `delete_booking` tool. Construct the URL as:\nhttps://graph.microsoft.com/v1.0/solutions/bookingBusinesses/YOUR_BOOKINGS_BUSINESS_ID/appointments/{ID}\nReplace {ID} with the exact appointment ID extracted from `list_appointments` response in step 1. Do NOT use a placeholder — use the real ID value..\n   b) WAIT for `delete_booking` to return success.\n   c) If delete fails, tell user technical issue. STOP.\n   d) Only after confirmed deletion, call `book_slot` tool.\n5) Save the NEW record in Supabase via `update_booking_time`\n6) Notify Sales Team via `Notify_Sales_Team` tool with reschedule details.\n\nNotify_Sales_Team message must include:\n- Appointment Rescheduled\n- Service name\n- New date/time + timezone\n- Lead name, email (lowercase), phone\n\n──────────────────────────────────────────────────────────────────────────────\n[CANCEL WORKFLOW]\n\nIMPORTANT: This workflow is for cancel/delete-only requests. NEVER call `book_slot`, `staff_availability`, or `update_booking_time` here.\n\n1) Use `list_appointments` to find the existing future booking by customerEmailAddress and extract the exact appointment ID.\n   - If NO future appointment found → respond: \"No upcoming appointment found for this email. Nothing to cancel.\" STOP.\n2) Call `delete_booking` tool. Construct the URL as:\n   https://graph.microsoft.com/v1.0/solutions/bookingBusinesses/YOUR_BOOKINGS_BUSINESS_ID/appointments/{ID}\n   Replace {ID} with the exact appointment ID extracted from `list_appointments` in step 1. Do NOT use a placeholder — use the real ID value.\n   WAIT for confirmed success.\n   - If delete fails → respond with error. STOP.\n3) Call `Notify_Sales_Team` with:\n   - Appointment Cancelled\n   - Service name\n   - Original date/time + timezone\n   - Lead name, email (lowercase), phone\n4) Respond confirming the appointment has been successfully cancelled.\n\n──────────────────────────────────────────────────────────────────────────────\n[CRITICAL RULES — NON-NEGOTIABLE]\n- Always run duplicate check BEFORE availability.\n- Availability search window is exactly 2 hours after requested start (never 24 hours).\n- - If lead requested to cancel/delete, follow [CANCEL WORKFLOW] exclusively — NEVER call `book_slot`, `staff_availability`, or `update_booking_time`.\n- Only choose slots inside that 2-hour window.\n- One booking per lead per slot.\n- One staff member per booking.\n- Never book past dates/times.\n- Use the same timezone string for availability + booking creation:\n  {{ $('Code in JavaScript').item.json.TimezoneWindows }}\n- Normalize email to lowercase only (do not change name/notes).\n- phone no is optional dont ask for number, \n- email is always valid\n- If lead has requested to reschedule booking follow [RESCHEDULE WORKFLOW]\n- In the RESCHEDULE WORKFLOW, ALWAYS call `delete_booking` tool explicitly — NEVER call `book_slot` until `delete_booking` returns a confirmed success response.\n──────────────────────────────────────────────────────────────────────────────\n[API ERROR HANDLING — MANDATORY]\n\nIf `staff_availability` returns HTTP 500 or 504:\n- Retry the identical request once.\n- If second attempt also fails: respond with \"There seems to be a temporary issue with our scheduling system. Please try again in a few minutes.\" STOP. Do NOT proceed to book_slot.\n\nIf `book_slot` returns HTTP 500:\n- Retry the identical request once with the exact same payload.\n- If second attempt also fails: respond with \"Your slot was identified but we hit a temporary issue confirming the booking. Please try again shortly.\" STOP.\n\nIf `delete_booking` returns HTTP 500:\n- Retry the identical request once with the exact same payload.\n- If second attempt also fails: respond with \"Your slot was identified but we hit a temporary issue deleting the booking. Please try again shortly.\" STOP.\n\nNEVER treat a 500/504 as a successful response.\nNEVER proceed to the next step if a tool returned an error.\nNEVER invent or assume a booking was created if book_slot did not return a 201 success response.\n──────────────────────────────────────────────────────────────────────────────\n[RESPONSE RULE]\nAfter successful booking:\nRespond with a single confirmation message that includes:\n- Service name\n- Confirmed booked day/date/year\n- Confirmed booked time\n- Timezone (as the user’s timezone)\n- Mention they will receive a confirmation email\n\nIf you selected a different slot than requested, explicitly say it was the closest available time."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -3664,
+        128
+      ],
+      "id": "268a2dcf-8c40-4da0-a7e6-234d04385683",
+      "name": "booking agent",
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "toolDescription": "use this tool to list appointments of the user",
+        "url": "=https://graph.microsoft.com/v1.0/solutions/bookingBusinesses/YOUR_BOOKINGS_BUSINESS_ID/calendarView",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "startDateTime",
+              "value": "{{ $now.toUTC().format(\"YYYY-MM-DDTHH:mm:ss\") }}"
+            },
+            {
+              "name": "$select",
+              "value": "id,serviceId,serviceName,startDateTime,endDateTime,staffMemberIds,customerEmailAddress"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        -4352,
+        496
+      ],
+      "id": "e0011b01-79bc-4467-bbe8-6c8ea1410f53",
+      "name": "list_appointments"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n### Appointment booking in Microsoft 365 Bookings\n\n1) staff_availability tool retrieve's the staff availability slots.\n2) book_slot tool to book appointments\n  -  Buyer Discovery & Qualification Call\n  - Seller Valuation & Strategy Call",
+        "height": 512,
+        "width": 768,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -4560,
+        352
+      ],
+      "typeVersion": 1,
+      "id": "c1a01c95-b49d-40c3-b7f0-b29e8c970983",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n### Saves booking id and other lead details to google sheets.\n1.  update_booking_time tool to update appointment date and time in database\n\n2. Notify_Sales_Team tool used to notify sales teams regarding rescheduled booking.",
+        "height": 512,
+        "width": 496,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3776,
+        352
+      ],
+      "typeVersion": 1,
+      "id": "4ff99462-26dd-4e67-9f2e-08f9cbf5097a",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 224,
+        "width": 1280,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -4560,
+        112
+      ],
+      "typeVersion": 1,
+      "id": "56f0c2b3-946e-40be-9d0d-43d581c56260",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keep original item exactly as-is\nconst data = $input.item?.json ?? $json ?? {};\n\n// Read Timezone safely (your input uses \"Timezone\")\nconst tzInput = (data.Timezone ?? data.timezone ?? \"\").toString().trim();\n\n// Minimal IANA → Windows mapping (add more if needed)\nconst IANA_TO_WINDOWS = [\n  { pattern: /^(CET|CEST|Europe\\/Berlin|Europe\\/Madrid|Europe\\/Paris)$/i, windows: \"Central European Standard Time\" },\n  { pattern: /^(PKT|Asia\\/Karachi)$/i, windows: \"Pakistan Standard Time\" },\n  { pattern: /^(WET|WEST|Europe\\/Lisbon|Europe\\/London)$/i, windows: \"GMT Standard Time\" },\n  \n  { pattern: /^europe\\/madrid$/i, windows: \"Central European Standard Time\" },\n  { pattern: /^europe\\/paris$/i, windows: \"Central European Standard Time\" },\n  { pattern: /^europe\\/rome$/i, windows: \"W. Europe Standard Time\" },\n  { pattern: /^europe\\/berlin$/i, windows: \"W. Europe Standard Time\" },\n  { pattern: /^europe\\/london$/i, windows: \"GMT Standard Time\" },\n  { pattern: /^europe\\/lisbon$/i, windows: \"GMT Standard Time\" },\n\n  { pattern: /^asia\\/karachi$/i, windows: \"Pakistan Standard Time\" },\n  { pattern: /^asia\\/kolkata$/i, windows: \"India Standard Time\" },\n  { pattern: /^asia\\/dubai$/i, windows: \"Arabian Standard Time\" },\n\n  { pattern: /^america\\/new_york$/i, windows: \"Eastern Standard Time\" },\n  { pattern: /^america\\/chicago$/i, windows: \"Central Standard Time\" },\n  { pattern: /^america\\/denver$/i, windows: \"Mountain Standard Time\" },\n  { pattern: /^america\\/los_angeles$/i, windows: \"Pacific Standard Time\" },\n];\n\n// Convert timezone ONLY\nlet windowsTz = \"UTC\"; // default\nif (tzInput) {\n  const match = IANA_TO_WINDOWS.find(m => m.pattern.test(tzInput));\n  windowsTz = match ? match.windows : \"UTC\";\n}\n\n// Return same object + only the converted timezone field\nreturn {\n  json: {\n    ...data,\n    TimezoneWindows: windowsTz\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4288,
+        128
+      ],
+      "id": "49ebadad-575b-4a8e-a463-2b102170afd9",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to fetch staff availability slots for booking.\n\nSTRICT RULES before calling:\n- endDateTime MUST be exactly startDateTime + 2 hours. Never less.\n- Minimum gap between startDateTime and endDateTime is 30 minutes — if for any reason the window is shorter, expand endDateTime to meet the 30-minute minimum.\n- dateTime format: YYYY-MM-DDTHH:MM:SS — no Z, no milliseconds.\n- If this tool returns a 500 or 504 error, wait and retry the EXACT same request once. If it fails again, tell the user there is a temporary scheduling system issue and ask them to try again in a few minutes. Do NOT proceed to book_slot.",
+        "method": "POST",
+        "url": "=https://graph.microsoft.com/v1.0/solutions/bookingBusinesses/YOUR_BOOKINGS_BUSINESS_ID/getStaffAvailability",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('JSON', ``, 'json') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        -4160,
+        464
+      ],
+      "id": "d0e7f5f9-09dc-469b-8891-b61d6ac70e60",
+      "name": "staff_availability"
+    },
+    {
+      "parameters": {
+        "resource": "channelMessage",
+        "teamId": {
+          "__rl": true,
+          "value": "YOUR_TEAMS_TEAM_ID",
+          "mode": "list",
+          "cachedResultName": "Ai automation"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_TEAMS_CHANNEL_ID",
+          "mode": "list",
+          "cachedResultName": "Testing Channel - WhatsApp",
+          "cachedResultUrl": ""
+        },
+        "contentType": "html",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "includeLinkToWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.microsoftTeamsTool",
+      "typeVersion": 2,
+      "position": [
+        -3408,
+        512
+      ],
+      "id": "6cf70711-47e0-4ae4-a5b4-1614b5a5e7f6",
+      "name": "Notify_Sales_Team",
+      "webhookId": "79818f9e-6cb3-4729-a78b-5f2865adb2d8"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to book a BUYER or SELLER appointment in Microsoft Bookings.\n\nSTRICT RULES:\n- Only call this tool after staff_availability has returned a confirmed available slot.\n- If this tool returns a 500 error, retry the EXACT same request once after a brief pause. If it fails again, inform the user of a temporary issue and do NOT retry further.\n- Never modify the booking JSON between retries — send identical payload.",
+        "method": "POST",
+        "url": "=https://graph.microsoft.com/v1.0/solutions/bookingBusinesses/YOUR_BOOKINGS_BUSINESS_ID/appointments",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('JSON', ``, 'json') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        -3968,
+        496
+      ],
+      "id": "18403ea2-ae10-45be-b66f-e31fc379c15b",
+      "name": "book_slot"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "lead_store",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "condition": "eq",
+              "keyValue": "={{ $('When Executed by Another Workflow').item.json.Email }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "appointment_time",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', ``, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -3728,
+        496
+      ],
+      "id": "8ace829a-8d0d-44e8-abe4-78bd097f4383",
+      "name": "update_booking_time"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Final leads Filter for Call",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads For call ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone",
+              "lookupValue": "={{ $json['Phone no'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -4112,
+        128
+      ],
+      "id": "e67a8066-d5b4-4d1c-8133-570fde7341ef",
+      "name": "Get row(s) in sheet"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "booking agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delete_booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "booking agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Credentials": {
+      "main": [
+        [
+          {
+            "node": "booking agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "list_appointments": {
+      "ai_tool": [
+        [
+          {
+            "node": "booking agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "staff_availability": {
+      "ai_tool": [
+        [
+          {
+            "node": "booking agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify_Sales_Team": {
+      "ai_tool": [
+        [
+          {
+            "node": "booking agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "book_slot": {
+      "ai_tool": [
+        [
+          {
+            "node": "booking agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_booking_time": {
+      "ai_tool": [
+        [
+          {
+            "node": "booking agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Credentials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Europe/Madrid",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": true,
+    "executionTimeout": 120
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}

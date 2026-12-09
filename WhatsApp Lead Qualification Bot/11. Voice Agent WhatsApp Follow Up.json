@@ -1,0 +1,856 @@
+{
+  "name": "11. Voice Agent WhatsApp Follow Up",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5338706d-7c99-4a41-96a8-b7f690f52319",
+              "leftValue": "={{ $json['Message Request By What\\'sApp'] }}",
+              "rightValue": "=Pending",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "78efdcdf-2c88-4e71-bf72-deb279c7ec4a",
+              "leftValue": "={{ $json['Message Status'] }}",
+              "rightValue": "Yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "dfaf4eca-972c-4e34-9a07-010217621719",
+              "leftValue": "={{ $json['First Name'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "fa18752d-87b7-441d-bc4c-12dc5941b1b6",
+              "leftValue": "={{ $json.Phone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -320,
+        -224
+      ],
+      "id": "004e3f30-3451-4d00-b06e-e752c2133f8d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0843f798-50da-4964-80dc-269e03f7564f",
+              "name": "Customer name",
+              "value": "={{ $json['Full Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "acf1587a-e31b-4f24-8ae3-c7d128024bc0",
+              "name": "Phone",
+              "value": "={{ $json.Phone.replace('+', '') }}",
+              "type": "string"
+            },
+            {
+              "id": "0acc7a40-f337-4063-945e-2843c12b584e",
+              "name": "Email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "de7d34fd-25d9-48dd-a821-5fa54985640b",
+              "name": "First Name",
+              "value": "={{ $json['First Name'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -112,
+        -240
+      ],
+      "id": "40515f10-a0e3-49a1-85e5-94572546b907",
+      "name": "Edit Fields",
+      "retryOnFail": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 20
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -688,
+        -224
+      ],
+      "id": "0bd70884-0cef-4d8a-b587-15f8148b8fe4",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Final leads Filter for Call",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2064242260,
+          "mode": "list",
+          "cachedResultName": "What'sApp Call Tigger",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit#gid=2064242260"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -496,
+        -224
+      ],
+      "id": "62f2163d-d571-428a-a810-f923cb286a58",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        48,
+        -240
+      ],
+      "id": "afdca505-a77c-4825-aa41-c4422bf4537e",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "productOperation": "sendNotifyerTemplate",
+        "notifyerRecipient": "={{ $json.Phone }}",
+        "notifyerTemplate": "{\"template_id\":\"YOUR_FOLLOWUP_TEMPLATE_ID\",\"variable_counts\":1,\"template_formate\":\"[b:1]\",\"components\":{\"name\":\"voice_agent_follow_up\",\"category\":\"MARKETING\",\"language\":\"en\",\"components\":[{\"text\":\"Hi {{1}}, this is Ana, an AI assistant from Your Agency.\\n\\nI recently tried reaching you by phone to share an update on properties that match your previous interests.\\n\\nWould you like me to send you a quick update here?\",\"type\":\"BODY\",\"example\":{\"body_text\":[[\"John\"]]}},{\"type\":\"BUTTONS\",\"buttons\":[{\"text\":\"Buyer\",\"type\":\"QUICK_REPLY\"},{\"text\":\"Valuation\",\"type\":\"QUICK_REPLY\"},{\"text\":\"Schedule Voice Call\",\"type\":\"QUICK_REPLY\"},{\"text\":\"Opt Out\",\"type\":\"QUICK_REPLY\"}]}]}}",
+        "notifyerVariables": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "body1": "={{ $json['First Name'] }}"
+          },
+          "matchingColumns": [
+            "body1"
+          ],
+          "schema": [
+            {
+              "id": "body1",
+              "displayName": "Body 1. Example: John Doe",
+              "defaultMatch": true,
+              "canBeUsedToMatch": true,
+              "required": true,
+              "display": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "templateNote": "=The user did not answer the call from the voice agent, so a follow-up message was sent via WhatsApp.",
+        "templateLabels": [
+          "Voice agent Follow up"
+        ]
+      },
+      "type": "n8n-nodes-whatsable.whatsAble",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -224
+      ],
+      "id": "46337940-59c0-47f8-85bb-55f3d49ca001",
+      "name": "Follow Up Message",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Workflow Details\n\n1. The workflow runs every minute and checks Google Sheets for any new records.\n\n2. An IF node checks whether the message request is marked as \"YES\".  \n   If true, it sends a WhatsApp message template.\n\n3. After the message is successfully sent, the workflow updates the lead’s status  \n   to prevent sending multiple templates to the same lead.",
+        "height": 512,
+        "width": 2036,
+        "color": "#002B4D"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -752,
+        -512
+      ],
+      "typeVersion": 1,
+      "id": "318fdfe5-fe67-4ca3-a16d-ba774358e187",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "url": "=https://YOUR_WHATSAPP_STATUS_API_BASE/conversation/{{ $json.whatsapp_response_info.messages[0].id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_WHATSAPP_STATUS_API_TOKEN"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        608,
+        -224
+      ],
+      "id": "fc39b871-176d-4869-b5f7-aed13862254f",
+      "name": "WhatsApp Message Status"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        -224
+      ],
+      "id": "6e3892b2-7184-4c25-a082-de615e191964",
+      "name": "Wait",
+      "webhookId": "71b99a71-9e55-49c9-a266-d22bfd046e3e"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "read",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2390b17f-4c57-4a76-9e9f-ff59f7849759"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "9e8d6e11-9c4a-4018-97b4-6039d4be34b8",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "delivered",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "69b9505b-b8d6-4bd5-bcdd-455daa1aad8a",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        -240
+      ],
+      "id": "5fc72c77-3aea-401d-adae-7d0cc443a233",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "tableId": "lead_store",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "phone",
+              "fieldValue": "={{ $('Follow Up Message').item.json.Phone }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "Not Reachable (No WA account / Dead)"
+            },
+            {
+              "fieldId": "Full_name",
+              "fieldValue": "={{ $('Get row(s) in sheet').item.json['Full Name'] }}"
+            },
+            {
+              "fieldId": "email",
+              "fieldValue": "={{ $('Get row(s) in sheet').item.json.Email }}"
+            },
+            {
+              "fieldId": "lead_score",
+              "fieldValue": "0"
+            },
+            {
+              "fieldId": "First_Name",
+              "fieldValue": "={{ $('Get row(s) in sheet').item.json['First Name'] }}"
+            },
+            {
+              "fieldId": "Last_Name",
+              "fieldValue": "={{ $('Get row(s) in sheet').item.json['Last Name'] }}"
+            },
+            {
+              "fieldId": "company_id",
+              "fieldValue": "YOUR_COMPANY_ID"
+            },
+            {
+              "fieldId": "date",
+              "fieldValue": "={{ $today.toFormat(\"yyyy-MM-dd\") }}"
+            },
+            {
+              "fieldId": "time",
+              "fieldValue": "={{ $now.toFormat(\"HH:mm:ss\") }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        -192
+      ],
+      "id": "45eca1db-6cc7-4c97-855a-903c5169e679",
+      "name": "Create a row"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Final leads Filter for Call",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2064242260,
+          "mode": "list",
+          "cachedResultName": "What'sApp Call Tigger",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit#gid=2064242260"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Phone": "={{ $json.whatsapp_response_info.contacts[0].input }}",
+            "Message Request By What'sApp": "No",
+            "Message Status": "Message Sent"
+          },
+          "matchingColumns": [
+            "Phone"
+          ],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message Request By What'sApp",
+              "displayName": "Message Request By What'sApp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message Status",
+              "displayName": "Message Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Qualified Results",
+              "displayName": "Qualified Results",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Lead Source",
+              "displayName": "Lead Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1104,
+        -464
+      ],
+      "id": "689385fe-4d88-413c-a10c-0a4113446738",
+      "name": "Update status"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Final leads Filter for Call",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2064242260,
+          "mode": "list",
+          "cachedResultName": "What'sApp Call Tigger",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit#gid=2064242260"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Phone": "={{ $('Follow Up Message').item.json.whatsapp_response_info.contacts[0].input }}",
+            "Message Request By What'sApp": "No",
+            "Message Status": "Not Reachable (No WA account / Dead)"
+          },
+          "matchingColumns": [
+            "Phone"
+          ],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message Request By What'sApp",
+              "displayName": "Message Request By What'sApp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message Status",
+              "displayName": "Message Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Qualified Results",
+              "displayName": "Qualified Results",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Lead Source",
+              "displayName": "Lead Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        992,
+        -192
+      ],
+      "id": "754163e8-9a2f-4774-932b-89326ffbce54",
+      "name": "Update status 2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Follow Up Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Follow Up Message": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Message Status": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Message Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Update status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update status 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update status": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update status 2": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}

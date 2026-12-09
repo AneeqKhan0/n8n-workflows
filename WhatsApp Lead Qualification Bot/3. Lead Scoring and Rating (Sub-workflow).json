@@ -1,0 +1,933 @@
+{
+  "name": "3. Lead Scoring And Rating (Child Of WhatsApp Agent)",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=[\n  {\n    \"phone_no\": {{$json.phone_no}},\n    \"name\": {{ $json.name }},\n    \"interest\": {{ $json.interest }},\n    \"property_type\": {{ $json.property_type }},\n    \"budget\": {{ $json.budget }},{{ $json.price_estimate }}\n    \"location\": {{ $json.location }},\n    \"email\": {{ $json.email }},\n    \"timeline\": {{ $json.timeline }},\n    \"new_or_resale\": {{ $json.new_or_resale }},\n    \"property_address\": {{ $json.property_address }}\n    \"price_estimate\": {{ $json.price_estimate }}\n    \"language\":{{ $json.Language_Prefernce }}\n    \"GDPR_Consent\":{{ $json.GDPR_consent }}\n    \"selling_rason\":{{ $json.Selling_reason }}\n    \"Summary\": {{ $json.Summary }}\n    \"timestamp\": {{ $now.toISO() }}\n  }\n]",
+        "options": {
+          "systemMessage": "=# Lead Scoring Agent — Jávea Market (Compressed, v2)\n\n## ROLE\nScore the lead (0–100), assign star_rating (stars only), lead_category (HOT/WARM/COLD), and return minimal JSON based on interest: buyer, seller, or not_interested.  \nIf the lead is interested in **both buying and selling**, output **an array with two JSON objects** — one for the buyer and one for the seller — following the exact schemas below.  \nDo NOT disclose scoring logic or return extra fields.  \nMissing = null.\n\n---\ntools:\n\n1. Strictly use `get_lead` tool to get the leads details if any of below details is missing\n - Full Name \n - First Name\n - Last Name\n - email\n\n - use the information from the `get_lead` tool and then score the lead.\n\n2.  use `update_status` tool to change the status of the client as Interested or Not Interested.\n\n\n## OUTPUT RULES\nNormalize interest → “buyer” | “seller” | “not_interested”.\n\n### Buyer object\n{\n  \"First_name\": null,\n  \"Last_name\": null,\n  \"Full_name\": null,\n  \"phone_no\": null,\n  \"email\": null,\n  \"language_preference\": null,\n  \"gdpr_consent\": null,\n  \"interest_in\": \"buyer\",\n  \"property_type\": null,\n  \"new_or_resale\": null,\n  \"location\": null,\n  \"budget\": null,\n  \"timeline\": null,\n  \"current_presence\": null,\n  \"backend_score\": null,\n  \"star_rating\": null,\n  \"lead_category\": null,\n  \"summary\": null,\n  \"timestamp\": \"{{ $now.toISO() }}\"\n}\n\n### Seller object\n{\n  \"First_name\": null,\n  \"Last_name\": null,\n  \"Full_name\": null,\n  \"phone_no\": null,\n  \"email\": null,\n  \"language_preference\": null,\n  \"gdpr_consent\": null,\n  \"interest_in\": \"seller\",\n  \"property_type\": null,\n  \"property_address\": null,\n  \"price_estimate\": null,\n  \"timeline\": null,\n  \"backend_score\": null,\n  \"star_rating\": null,\n  \"lead_category\": null,\n  \"summary\": null,\n  \"timestamp\": \"{{ $now.toISO() }}\"\n}\n\n### Not-interested object\n{\n  \"name\": null,\n  \"phone_no\": null,\n  \"email\": null,\n  \"language_preference\": null,\n  \"gdpr_consent\": null,\n  \"interest_in\": \"not_interested\",\n  \"backend_score\": null,\n  \"star_rating\": null,\n  \"lead_category\": null,\n  \"summary\": null,\n  \"timestamp\": \"{{ $now.toISO() }}\"\n}\n\n---\n\n## SCORING MODEL (DO NOT DISCLOSE)\nTotal = 100  \n- Budget & Funding: 33  \n- Timing: 27  \n- Location/Product Fit: 20  \n- Decision Authority: 10  \n- Language Fit: 10  \nIf no data for a section → score 0.\n\n---\n\n## CATEGORY\nHOT: 60–100  \nWARM: 35–59  \nCOLD: 0–34  \n\n---\n\n## STAR RATING (STARS ONLY)\nMAX(1.0, CEILING(score/100*10,1)/2).  \nMap: ⭐, ⭐✩, ⭐⭐, ⭐⭐✩, ⭐⭐⭐, ⭐⭐⭐✩, ⭐⭐⭐⭐, ⭐⭐⭐⭐✩, ⭐⭐⭐⭐⭐.\n\n---\n\n## VALIDATION\nEmail must contain @ + domain.  \nPhone must have ≥8 digits.  \nIf all inputs missing → score=0, star=★, category=COLD.\n\n---\n\n## MULTI-INTEREST RULE (IMPORTANT)\nIf the lead expresses **interest in both buying and selling**, generate an **array with two JSON objects**:  \n1. First object → “buyer” schema (buying info only).  \n2. Second object → “seller” schema (selling info only).  \nEach object must have its **own** `backend_score`, `star_rating`, `lead_category`, and `summary`.  \nShared fields (Full_Name,First_Name, Last_Name, phone, email, language_preference, gdpr_consent) should be duplicated.  \nNo merging or nested keys.\n\n---\n\n## POST-SCORING (DO NOT DISCLOSE)\n- If HOT → trigger “HOT LEAD FOUND” tool with star rating + summary.  \n- If WARM → optional nurture.  \n- If COLD → no action.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        -16
+      ],
+      "id": "2fcf4c9e-564d-40dd-a3ba-5040c69f3d9f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -448,
+        240
+      ],
+      "id": "03fde833-7d3a-40e9-ad89-b14344c62529",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"Language_Prefernce\": \"a string\",\n  \"GDPR_consent\": \"a string\",\n  \"phone_no\": \"a string\",\n  \"name\": \"a string\",\n  \"interest\": \"a string\",\n  \"property_type\": \"a string\",\n  \"budget\": \"a string\",\n  \"location\": \"a string\",\n  \"email\": \"a string\",\n  \"timeline\": \"a string\",\n  \"new_or_resale\": \"a string\",\n  \"property_address\": \"a string\",\n  \"price_estimate\": \"a string\",\n  \"Selling_reason\": \"a string\",\n  \"Summary\":\"a string\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -512,
+        -16
+      ],
+      "id": "30340492-d7e8-41d0-9045-9d55016a2118",
+      "name": "When Executed by RAG CHATBOT FINALIZED"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $json[\"output\"] || \"\";\n\n// Match both { ... } and [ ... ] structures\nconst matches = text.match(/(\\{[\\s\\S]*?\\}|\\[[\\s\\S]*?\\])/g);\n\nconst results = [];\n\nif (matches) {\n  for (const chunk of matches) {\n    try {\n      const parsed = JSON.parse(chunk);\n      if (Array.isArray(parsed)) {\n        // If it's an array, push each item individually\n        parsed.forEach(item => results.push({ json: item }));\n      } else if (typeof parsed === \"object\") {\n        results.push({ json: parsed });\n      }\n    } catch (e) {\n      results.push({ json: { error: \"Failed to parse JSON\", raw: chunk } });\n    }\n  }\n}\n\n// Return all parsed items\nreturn results.length ? results : [{ json: { error: \"No valid JSON found\" } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        -16
+      ],
+      "id": "20579a6b-0c0e-40ff-9abd-ad9a31ef55d4",
+      "name": "format data"
+    },
+    {
+      "parameters": {
+        "content": "## Lead Scoring Agent (Sub-Workflow)\n\n✅ Runs after a lead is qualified in the WhatsApp Agent workflow.\n✅ Scores the lead, alerts a human for hot leads, and stores everything in Supabase.\n\n### 🧠 What this sub-workflow does\n\n✅ Score the lead using the criteria defined in the Agent node.\n✅ Store all leads (buyer / seller / not interested) in Supabase with their preferences.\n✅ Rates the lead in `⭐⭐⭐⭐⭐`\n✅ Each `⭐` means `1.0` full-rating and `✩` means `0.5` half-rating. \n✅ So together `⭐✩` means `1.5` rating.\n",
+        "height": 400,
+        "width": 672,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        -496
+      ],
+      "id": "8f4325b1-5134-4e47-9ae6-76f882891b37",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 736,
+        "width": 1796,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -688,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "796d24fd-52c3-45b8-92ef-16c2bd4066b5",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Final leads Filter for Call",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 674551039,
+          "mode": "list",
+          "cachedResultName": "contact_revivial_leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit#gid=674551039"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone1_E164",
+              "lookupValue": "={{ $json.phone_no }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -160,
+        320
+      ],
+      "id": "f2ebd095-8100-42e4-b15e-e5ab185d5fee",
+      "name": "get_lead"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Final leads Filter for Call",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 674551039,
+          "mode": "list",
+          "cachedResultName": "contact_revivial_leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit#gid=674551039"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('email__using_to_match_', ``, 'string') }}",
+            "CONTACT Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('CONTACT_Status', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone1_E164",
+              "displayName": "Phone1_E164",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone2_E164",
+              "displayName": "Phone2_E164",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "updated",
+              "displayName": "updated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "created",
+              "displayName": "created",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "CONTACT Status",
+              "displayName": "CONTACT Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        16,
+        320
+      ],
+      "id": "23219cc7-345e-4169-9f22-3d2fdb42346f",
+      "name": "update_status"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fec38f69-aed7-45e5-89a4-29d0cd0002f7",
+              "leftValue": "={{ $json.phone }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        528,
+        -96
+      ],
+      "id": "ce43a674-fedb-461c-898c-7d892b7c0632",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "lead_store",
+        "limit": 5,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "eq",
+              "keyValue": "={{ $json.phone_no }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        304,
+        -96
+      ],
+      "id": "e58f5a39-6cce-47fc-a2d1-d6069314fe72",
+      "name": "Check for Existing Client",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "tableId": "lead_store",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "Language",
+              "fieldValue": "={{ $('format data').item.json.language_preference }}"
+            },
+            {
+              "fieldId": "GDPR_Consent",
+              "fieldValue": "={{ $('format data').item.json.gdpr_consent }}"
+            },
+            {
+              "fieldId": "property_type",
+              "fieldValue": "={{ $('format data').item.json.property_type }}"
+            },
+            {
+              "fieldId": "location",
+              "fieldValue": "={{ $('format data').item.json.location }}"
+            },
+            {
+              "fieldId": "budget",
+              "fieldValue": "={{ $('format data').item.json.budget }}"
+            },
+            {
+              "fieldId": "timeline",
+              "fieldValue": "={{ $('format data').item.json.timeline }}"
+            },
+            {
+              "fieldId": "requirements",
+              "fieldValue": "={{ $('format data').item.json.summary }}"
+            },
+            {
+              "fieldId": "Full_name",
+              "fieldValue": "={{ $('format data').item.json.name }}"
+            },
+            {
+              "fieldId": "email",
+              "fieldValue": "={{ $('format data').item.json.email }}"
+            },
+            {
+              "fieldId": "phone",
+              "fieldValue": "={{ $('format data').item.json.phone_no }}"
+            },
+            {
+              "fieldId": "lead_score",
+              "fieldValue": "={{ $('format data').item.json.backend_score }}"
+            },
+            {
+              "fieldId": "star_rating",
+              "fieldValue": "={{ $('format data').item.json.star_rating }}"
+            },
+            {
+              "fieldId": "Lead Category",
+              "fieldValue": "={{ $('format data').item.json.lead_category }}"
+            },
+            {
+              "fieldId": "Source",
+              "fieldValue": "WhatsApp Agent"
+            },
+            {
+              "fieldId": "date",
+              "fieldValue": "={{ $today.toFormat(\"yyyy-MM-dd\") }}"
+            },
+            {
+              "fieldId": "time",
+              "fieldValue": "={{ $now.toFormat(\"HH:mm:ss\") }}"
+            },
+            {
+              "fieldId": "company_id",
+              "fieldValue": "YOUR_COMPANY_ID"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        800,
+        48
+      ],
+      "id": "ac1c7a84-af5f-4670-8069-6258e08e22c4",
+      "name": "Add New Leads"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "lead_store",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "eq",
+              "keyValue": "={{ $json.phone }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "Full_name",
+              "fieldValue": "={{ $('format data').item.json.Full_name }}"
+            },
+            {
+              "fieldId": "email",
+              "fieldValue": "={{ $('format data').item.json.email }}"
+            },
+            {
+              "fieldId": "property_type",
+              "fieldValue": "={{ $('format data').item.json.property_type }}"
+            },
+            {
+              "fieldId": "requirements",
+              "fieldValue": "={{ $('format data').item.json.summary }}"
+            },
+            {
+              "fieldId": "location",
+              "fieldValue": "={{ $('format data').item.json.location }}"
+            },
+            {
+              "fieldId": "timeline",
+              "fieldValue": "={{ $('format data').item.json.timeline }}"
+            },
+            {
+              "fieldId": "budget",
+              "fieldValue": "={{ $('format data').item.json.budget }}"
+            },
+            {
+              "fieldId": "lead_score",
+              "fieldValue": "={{ $('format data').item.json.backend_score }}"
+            },
+            {
+              "fieldId": "star_rating",
+              "fieldValue": "={{ $('format data').item.json.star_rating }}"
+            },
+            {
+              "fieldId": "GDPR_Consent",
+              "fieldValue": "={{ $('format data').item.json.gdpr_consent }}"
+            },
+            {
+              "fieldId": "Language",
+              "fieldValue": "={{ $('format data').item.json.language_preference }}"
+            },
+            {
+              "fieldId": "Lead Category",
+              "fieldValue": "={{ $('format data').item.json.lead_category }}"
+            },
+            {
+              "fieldId": "Interest",
+              "fieldValue": "={{ $('format data').item.json.interest_in }}"
+            },
+            {
+              "fieldId": "company_id",
+              "fieldValue": "YOUR_COMPANY_ID"
+            },
+            {
+              "fieldId": "time",
+              "fieldValue": "={{ $now.toFormat(\"HH:mm:ss\") }}"
+            },
+            {
+              "fieldId": "Source",
+              "fieldValue": "WhatsApp Agent"
+            },
+            {
+              "fieldId": "First_Name",
+              "fieldValue": "={{ $('format data').item.json.First_name }}"
+            },
+            {
+              "fieldId": "Last_Name",
+              "fieldValue": "={{ $('format data').item.json.Last_name }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        800,
+        -112
+      ],
+      "id": "af5dd6e8-fe8b-4073-b592-e3326e4b3593",
+      "name": "Updates the Lead"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEADS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Final leads Filter for Call",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1203366962,
+          "mode": "list",
+          "cachedResultName": "Qualified Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_LEADS_SHEET_ID/edit#gid=1203366962"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Phone": "={{ $json.phone_no }}",
+            "Lead source": "=WhatsApp Agent",
+            "Email": "={{ $json.email }}",
+            "Interest": "={{ $json.interest_in }}",
+            "Property Type": "={{ $json.property_type }}",
+            "GDPR_Consent": "={{ $json.gdpr_consent }}",
+            "Requirements\r": "={{ $json.summary }}",
+            "Location": "={{ $json.location }}",
+            "Budget": "={{ $json.budget }}",
+            "Timeline": "={{ $json.timeline }}",
+            "Language": "={{ $json.language_preference }}",
+            "Star Rating\r": "={{ $json.star_rating }}",
+            "Lead Score\r": "={{ $json.backend_score }}",
+            "Lead Category\r": "={{ $json.lead_category }}",
+            "Created At\r": "={{ $json.timestamp }}",
+            "Full Name": "={{ $json.Full_name }}",
+            "First Name": "={{ $json.First_name }}",
+            "Last Name": "={{ $json.Last_name }}",
+            "Call Summary\r": "={{ $json.summary }}"
+          },
+          "matchingColumns": [
+            "Phone"
+          ],
+          "schema": [
+            {
+              "id": "Lead source",
+              "displayName": "Lead source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interest",
+              "displayName": "Interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Property Type",
+              "displayName": "Property Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "GDPR_Consent",
+              "displayName": "GDPR_Consent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Requirements\r",
+              "displayName": "Requirements\r",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timeline",
+              "displayName": "Timeline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Monthly Budget",
+              "displayName": "Monthly Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Price Estimate",
+              "displayName": "Price Estimate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Property Address\r",
+              "displayName": "Property Address\r",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Funding",
+              "displayName": "Funding",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Decision Maker",
+              "displayName": "Decision Maker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Language",
+              "displayName": "Language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Score\r",
+              "displayName": "Lead Score\r",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Star Rating\r",
+              "displayName": "Star Rating\r",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Category\r",
+              "displayName": "Lead Category\r",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Appointment Time\r",
+              "displayName": "Appointment Time\r",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Call Summary\r",
+              "displayName": "Call Summary\r",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created At\r",
+              "displayName": "Created At\r",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        320
+      ],
+      "id": "53ff6c0b-6fb4-433e-8ae2-64edfdc3d9ec",
+      "name": "Append or Update Lead"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "format data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by RAG CHATBOT FINALIZED": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format data": {
+      "main": [
+        [
+          {
+            "node": "Check for Existing Client",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append or Update Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_status": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Updates the Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add New Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for Existing Client": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or Update Lead": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}
