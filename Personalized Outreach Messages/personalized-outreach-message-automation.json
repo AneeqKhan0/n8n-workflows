@@ -1,0 +1,1438 @@
+{
+  "name": "Personalized Outreach Message Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Email Scrapping",
+        "height": 720,
+        "width": 4280,
+        "color": 4
+      },
+      "id": "31f36c3f-ab6a-4ced-b9b5-7982939493ea",
+      "name": "📋 Workflow Overview & Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1480,
+        1680
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## website automation",
+        "height": 480,
+        "width": 3180,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1020,
+        2480
+      ],
+      "id": "6acaf6d7-082d-45d2-8f25-83b5c6941917",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "24549244-993e-44e7-a114-280dd114da2c",
+      "name": "Run Every X Hours1",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -840,
+        2640
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -220,
+        2640
+      ],
+      "id": "7ef064e4-6d3f-41d4-9248-ca95a955aadf",
+      "name": "Loop Over Items2"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"target_industry\": \"SaaS\",\n  \"target_role\": \"Head of Sales\",\n  \"company_name\": \"interstellus\",\n  \"value_proposition\": \"We help sales teams book 30% more meetings using AI-powered personalization\",\n  \"website_urls\": [\n    \"https://logitech.onlinesalestore.pk/collections/logitech-mouse?srsltid=AfmBOoo71wMvVGBf4HR2ron7cOwzrPvFXE7gTPCbFf4uQ1-ojpjyxF5D\",\n    \"https://logitech.onlinesalestore.pk/collections/logitech-mouse?srsltid=AfmBOoo71wMvVGBf4HR2ron7cOwzrPvFXE7gTPCbFf4uQ1-ojpjyxF5D\"\n  ]\n}",
+        "options": {}
+      },
+      "id": "6b235ffb-afaf-4a27-9218-9851fdf9b1d1",
+      "name": "Set Campaign Variables2",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -640,
+        2640
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4-turbo-preview",
+          "cachedResultName": "GPT-4 Turbo"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert sales copywriter. Generate a highly personalized cold outreach message based on the prospect's information.\n\n**Prospect Details:**\n- Name: {{ $json.name }}\n- Title: {{ $json.title }}\n- Company: {{ $json.company }}\n\n**Our Company:** {{ $('Set Campaign Variables2').item.json.company_name }}\n**Value Proposition:** {{ $('Set Campaign Variables2').item.json.value_proposition }}\n\n**Instructions:**\n1. Start with a personalized opener that references their role or company\n2. Clearly state the value proposition in one sentence\n3. Include a soft call-to-action\n4. Keep it under 100 words\n5. Professional but conversational tone\n6. No hype or pushy language\n\n**Output Format:**\nProvide ONLY the message body, no subject line or greetings. Return as JSON:\n{\n  \"message\": \"your personalized message here\"\n}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "7f3e53e5-08e8-4618-aed2-8ef892865b6f",
+      "name": "Generate AI Personalization4",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        1160,
+        2640
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": " Personalised Messages ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            " Personalised messages ": "={{ $json.message.content.message }}",
+            "Found email": "={{ $('clean output').item.json.email }}",
+            "Found Conmpany Name": "={{ $('clean output').item.json.company }}",
+            "value_proposition": "={{ $('Set Campaign Variables2').item.json.value_proposition }}",
+            "company name ": "={{ $('Set Campaign Variables2').item.json.company_name }}",
+            "website url": "={{ $('Loop Over Items2').item.json.website_url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "website url",
+              "displayName": "website url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedIn url",
+              "displayName": "linkedIn url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company name ",
+              "displayName": "company name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value_proposition",
+              "displayName": "value_proposition",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Found email",
+              "displayName": "Found email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Found Conmpany Name",
+              "displayName": "Found Conmpany Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " Personalised messages ",
+              "displayName": " Personalised messages ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "42d5b306-bf1e-40f1-ab8d-99bd1b41c335",
+      "name": "Save to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1580,
+        2640
+      ],
+      "typeVersion": 4.5
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c21a0bf1-4266-4f57-a832-e028db742718",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        2660
+      ],
+      "id": "69a69117-bab7-4a6e-9bc4-f75fa87c7e65",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/MWQQ3sPAzEbM0AIAx/run-sync-get-dataset-items",
+        "provideSslCertificates": true,
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"baseUrls\": [\n    \"{{ $json.website_url }}\"\n  ],\n  \"scrapeMode\": \"Hybrid\",\n  \"searchBehavior\": \"stopOnFirst\"\n}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        20,
+        2660
+      ],
+      "id": "98a9ea8d-0bb1-4095-9a83-edb2d407ba67",
+      "name": "apify amazon scraper3",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the input item (your outer array always has one object)\nconst input = items[0].json;\n\n// Extract the URLs array\nconst urls = input.website_urls || [];\n\n// Build one output item per URL\nconst output = urls.map(url => ({\n  json: {\n    target_industry: input.target_industry,\n    target_role: input.target_role,\n    company_name: input.company_name,\n    value_proposition: input.value_proposition,\n    website_url: url\n  }\n}));\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -420,
+        2640
+      ],
+      "id": "d0f688da-afa0-4b30-b623-17724edf941d",
+      "name": "make item"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You will receive a list of email objects in JSON format.\n\nYour task:\n- Extract the most likely **Name**, **Job Title / Role**, and **Company Name** for each email.\n- If the name or title cannot be found, infer the most reasonable possibility based on the email pattern.\n- If something is impossible to infer, return `unknown`.\n- Output MUST be clean, structured, and separated for each email.\n\nOutput Format (strict):\nFor each email return:\n\nEmail: <email>\nName: <company name>\nTitle: <title or inferred role >\nCompany: <company name or inferred company>\n\nImportant rules:\n- Never include explanations.\n- Never guess unrealistic names; only infer if patterns make sense (e.g., \"support@\" → Support Team).\n- Use domain to infer company name (e.g., logitech.com → Logitech).\n- If domain looks fake or suspicious (e.g., logitech.sale), still infer company name if it resembles a known brand.\n- Keep output short and clean.\n\nHere is the input:\n\n{{ JSON.stringify($json) }}\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        260,
+        2660
+      ],
+      "id": "7d70bdae-464a-43d2-91bf-16314f5f5e9b",
+      "name": "OpenAI1",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the LLM output text\nconst text = $json.message.content;\n\n// Split into lines\nconst lines = text.split('\\n').map(l => l.trim());\n\n// Create an object to store parsed values\nlet result = {\n  email: \"\",\n  name: \"\",\n  title: \"\",\n  company: \"\"\n};\n\n// Loop through each line and extract values\nfor (const line of lines) {\n  if (line.startsWith(\"Email:\")) {\n    result.email = line.replace(\"Email:\", \"\").trim();\n  }\n  if (line.startsWith(\"Name:\")) {\n    result.name = line.replace(\"Name:\", \"\").trim();\n  }\n  if (line.startsWith(\"Title:\")) {\n    result.title = line.replace(\"Title:\", \"\").trim();\n  }\n  if (line.startsWith(\"Company:\")) {\n    result.company = line.replace(\"Company:\", \"\").trim();\n  }\n}\n\n// Return parsed object\nreturn [{ json: result }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        2660
+      ],
+      "id": "be9a02fa-9361-4dd5-85e5-8045300bef33",
+      "name": "clean output"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        2640
+      ],
+      "id": "9c0be63c-bc96-4596-85ed-7fd943f0aab0",
+      "name": "Wait",
+      "webhookId": "e08bb868-9b08-4a1b-aa17-8ba885567ceb"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "729e7baa-ae94-4661-a061-7d656faf820f",
+              "operator": {
+                "name": "filter.operator.equals",
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "company"
+            },
+            {
+              "id": "888b9b53-a172-4b8d-a58e-53e03dfa80ef",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5bcf0060-b7b0-4dac-bd49-89043a30b2f8",
+      "name": "Person or Company?1",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        240,
+        1960
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hunter.io/v2/domain-search?domain={{ $json.domain }}&api_key=YOUR_HUNTER_API_KEY\n",
+        "options": {}
+      },
+      "id": "0482b2d7-daef-4058-9e9e-502faa303200",
+      "name": "Find Company Email (Hunter.io)2",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1100,
+        1800
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-3.5-turbo",
+          "mode": "list",
+          "cachedResultName": "GPT-3.5-TURBO"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert at classifying LinkedIn URLs. I will give you ONE LinkedIn URL. Your job is to: Identify whether the URL is for a personal profile or a company page. Extract the name (person name OR company name). If the URL is a company page, also extract the company domain from the URL (if it cannot be determined, return an empty string). Return clean JSON only. Rules: If it's a LinkedIn personal profile → type = \"personal\" and domain = \"\" If it's a LinkedIn company page → type = \"company\" and include domain if available If the name cannot be determined → return an empty string Do NOT add explanations outside JSON Return EXACTLY this JSON structure: { \"type\": \"\", \"name\": \"\", \"domain\": \"\" } Here is the URL: {{ $json.linkedin_url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -420,
+        1960
+      ],
+      "id": "2841886a-3a39-4473-baa5-3aeaebe0a12c",
+      "name": "OpenAI2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -680,
+        1940
+      ],
+      "id": "a00e69b7-df36-4986-8702-feab339fa33c",
+      "name": "Loop Over Items3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the raw output from OpenAI node\nconst raw = $json[\"message\"][\"content\"];\n\n// Remove Markdown code block if it exists\nconst cleaned = raw.replace(/```json|```/g, '').trim();\n\n// Parse the JSON safely\nlet result;\ntry {\n  result = JSON.parse(cleaned);\n} catch (error) {\n  throw new Error(\"Failed to parse OpenAI output as JSON: \" + cleaned);\n}\n\n// Return clean JSON in n8n format\nreturn [\n  {\n    json: result\n  }\n];\n"
+      },
+      "id": "0e418872-b251-4d22-ae68-6778cc9efe23",
+      "name": "Process Email Result4",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1620,
+        1800
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "email-exists-condition",
+              "operator": {
+                "type": "string",
+                "operation": "isNotEmpty"
+              },
+              "leftValue": "={{ $json.email }}",
+              "rightValue": ""
+            },
+            {
+              "id": "c82c8355-2a50-4ff2-979a-98704f6c0782",
+              "leftValue": "={{ $json.company_email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "20cb4094-fc24-4eb9-b524-65f814da0d12",
+      "name": "Email Found?4",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1840,
+        1800
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4-turbo-preview",
+          "cachedResultName": "GPT-4 Turbo"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert sales copywriter. Generate a highly personalized cold outreach message based on the prospect's information.\n\n**Prospect Details:**\n- Name: {{ $('scrap company profile').item.json.company_name }}\n- Title: {{ $('scrap company profile').item.json.company_industry }}\n- Company: {{ $('scrap company profile').item.json.company_name }}\n- Location: {{ $('scrap company profile').item.json.company_street }}\n\n**Our Company:**{{ $('Set Campaign Variables3').item.json.company_name }}\n**Value Proposition:** {{ $('Set Campaign Variables3').item.json.value_proposition }}\n**Instructions:**\n1. Start with a personalized opener that references their role or company\n2. Clearly state the value proposition in one sentence\n3. Include a soft call-to-action\n4. Keep it under 100 words\n5. Professional but conversational tone\n6. No hype or pushy language\n**Output Format:**\nProvide ONLY the message body, no subject line or greetings. Return as JSON:\n{\n  \"message\": \"your personalized message here\"\n}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "258c8e7e-e13f-470d-a35f-39244bf0f81f",
+      "name": "Generate AI Personalization5",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        2080,
+        1780
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"target_industry\": \"SaaS\",\n  \"target_role\": \"Head of Sales\",\n  \"company_name\": \"interstellus\",\n  \"value_proposition\": \"We help sales teams book 30% more meetings using AI-powered personalization\",\n  \"linkedin_urls\": [\n    \"https://www.linkedin.com/company/interstellus-io/?originalSubdomain=pk\",\n  \"https://www.linkedin.com/in/example-person\"]\n}",
+        "options": {}
+      },
+      "id": "78594e5e-0c31-485d-adbb-3dcfdd5b545c",
+      "name": "Set Campaign Variables3",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1180,
+        1940
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "67ac4ed8-1254-42d0-a9b5-14d297f7fc3e",
+      "name": "Run Every X Hours3",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -1420,
+        1940
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the input item (your outer array always has one object)\nconst input = items[0].json;\n\n// Extract the URLs array\nconst urls = $input.first().json.linkedin_urls || [];\n\n// Build one output item per URL\nconst output = urls.map(url => ({\n  json: {\n    target_industry: input.target_industry,\n    target_role: input.target_role,\n    company_name: input.company_name,\n    value_proposition: input.value_proposition,\n   linkedin_url: url\n  }\n}));\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -920,
+        1940
+      ],
+      "id": "86a3ff94-a79a-4b9f-a053-7346bc1776b7",
+      "name": "make item1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Input example:\n// [\n//   {\n//     \"index\": 0,\n//     \"message\": {\n//       \"role\": \"assistant\",\n//       \"content\": \"{\\n  \\\"type\\\": \\\"company\\\",\\n  \\\"name\\\": \\\"Interstellus IO\\\"\\n}\"\n//     }\n//   }\n// ]\n\nconst raw = items[0].json.message?.content || \"\";\n\n// Try to parse JSON safely\nlet cleaned = {};\ntry {\n  cleaned = JSON.parse(raw);\n} catch (e) {\n  cleaned = {\n    type: \"\",\n    name: \"\",\n    error: \"Invalid JSON returned from OpenAI\"\n  };\n}\n\nreturn [\n  {\n    json: cleaned\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -60,
+        1960
+      ],
+      "id": "a1687e22-3c56-4030-a46b-d3b3d4c00f7d",
+      "name": "cleanouput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        1800
+      ],
+      "id": "94524860-ca08-40bc-92a3-140980043611",
+      "name": "Wait1",
+      "webhookId": "e9bbf8e5-6765-4b7e-be34-394d3f6b52ea"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        2120
+      ],
+      "id": "caa7b76b-d3bd-4640-b641-67185f9e18a7",
+      "name": "Wait2",
+      "webhookId": "9f3330c5-8173-420e-910c-b844fe213585"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n    const data = item.json || {};\n    let domain = null;\n\n    if (data.company_website && typeof data.company_website === 'string') {\n        const cleanedUrl = data.company_website.trim();\n\n        // Regex to extract domain from URL\n        const match = cleanedUrl.match(/^(?:https?:\\/\\/)?(?:www\\.)?([^\\/\\?#]+)(?:[\\/\\?#]|$)/i);\n        if (match && match[1]) {\n            domain = match[1].toLowerCase();\n        }\n    }\n\n    return {\n        json: {\n            company_name: data.company_name || null,\n            domain: domain\n        }\n    };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        1800
+      ],
+      "id": "fbe4031d-f188-44fc-813e-3a65ca05ad31",
+      "name": "get domain"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an assistant that extracts the **company email** from JSON input.  \n\nInput JSON (stringified):\n{{ JSON.stringify($json) }}\n\nInstructions:\n1. Only return the **generic/company email** if it exists (ignore personal emails).  \n2. Return the result in **clean JSON** format like this:\n{\n  \"company_email\": \"info@dev.io\"\n}\n3. Do NOT include any explanations, names, or other data.  \n\nProcess the input and return only the JSON with the company email.\n\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1280,
+        1800
+      ],
+      "id": "d722ac8e-f967-40ad-88ed-c6889367454f",
+      "name": "OpenAI3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/z2Fffb9ooRhoCtS15/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"company_profile_urls\": [\n    \"{{ $('Loop Over Items3').item.json.linkedin_url }}\"\n  ],\n  \"proxy_group\": \"DATACENTER\"\n}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        1800
+      ],
+      "id": "12967eb5-a71f-4c68-99f7-17e90d0c01da",
+      "name": "scrap company profile",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": " Personalised Messages ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            " Personalised messages ": "={{ $json.message.content.message }}",
+            "Found email": "={{ $('Process Email Result4').item.json.company_email }}",
+            "Found Conmpany Name": "={{ $('scrap company profile').item.json.company_name }}",
+            "value_proposition": "={{ $('Loop Over Items3').item.json.value_proposition }}",
+            "company name ": "={{ $('Loop Over Items3').item.json.company_name }}",
+            "website url": "=",
+            "linkedIn url": "={{ $('Loop Over Items3').item.json.linkedin_url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "website url",
+              "displayName": "website url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedIn url",
+              "displayName": "linkedIn url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company name ",
+              "displayName": "company name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value_proposition",
+              "displayName": "value_proposition",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Found email",
+              "displayName": "Found email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Found Conmpany Name",
+              "displayName": "Found Conmpany Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " Personalised messages ",
+              "displayName": " Personalised messages ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "7c50b20c-d432-4753-9023-b177e4f383ec",
+      "name": "Save to Google Sheets3",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        2540,
+        1780
+      ],
+      "typeVersion": 4.5
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "email-exists-condition",
+              "operator": {
+                "type": "string",
+                "operation": "isNotEmpty"
+              },
+              "leftValue": "={{ $json.email }}",
+              "rightValue": ""
+            },
+            {
+              "id": "c82c8355-2a50-4ff2-979a-98704f6c0782",
+              "leftValue": "={{ $json.data.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "bf92b1d2-9275-48c5-aadb-822b6ee8d065",
+      "name": "Email Found?6",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1320,
+        2120
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4-turbo-preview",
+          "cachedResultName": "GPT-4 Turbo"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert sales copywriter. Generate a highly personalized cold outreach message based on the prospect's information.\n\n**Prospect Details:**\n- Name: {{ $json.data.first_name }}{{ $json.data.last_name }}\n- Title:{{ $('scrap personnel profile').item.json.headline }}\n- Company: {{ $json.data.domain }}\n- Location: {{ $('scrap personnel profile').item.json.location.linkedinText }}\n\n**Our Company:**{{ $('Set Campaign Variables3').item.json.company_name }}\n**Value Proposition:** {{ $('Set Campaign Variables3').item.json.value_proposition }}\n**Instructions:**\n1. Start with a personalized opener that references their role or company\n2. Clearly state the value proposition in one sentence\n3. Include a soft call-to-action\n4. Keep it under 100 words\n5. Professional but conversational tone\n6. No hype or pushy language\n**Output Format:**\nProvide ONLY the message body, no subject line or greetings. Return as JSON:\n{\n  \"message\": \"your personalized message here\"\n}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "0ad5af96-b019-46d3-9ff9-b5d3e609ab84",
+      "name": "Generate AI Personalization7",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        1560,
+        2100
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": " Personalised Messages ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            " Personalised messages ": "={{ $json.message.content.message }}",
+            "Found email": "={{ $('find email').item.json.data.email }}",
+            "Found Conmpany Name": "={{ $('find email').item.json.data.domain }}",
+            "value_proposition": "={{ $('Loop Over Items3').item.json.value_proposition }}",
+            "company name ": "={{ $('Loop Over Items3').item.json.company_name }}",
+            "website url": "=",
+            "linkedIn url": "={{ $('Loop Over Items3').item.json.linkedin_url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "website url",
+              "displayName": "website url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedIn url",
+              "displayName": "linkedIn url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company name ",
+              "displayName": "company name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value_proposition",
+              "displayName": "value_proposition",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Found email",
+              "displayName": "Found email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Found Conmpany Name",
+              "displayName": "Found Conmpany Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " Personalised messages ",
+              "displayName": " Personalised messages ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "9dbe4c6f-abd8-4b75-9e5f-315856498bf6",
+      "name": "Save to Google Sheets4",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        2000,
+        2100
+      ],
+      "typeVersion": 4.5
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/LpVuK3Zozwuipa5bp/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"profileScraperMode\": \"Profile details + email search ($10 per 1k)\",\n    \"queries\": [\n        \"{{ $('Loop Over Items3').item.json.linkedin_url }}\"\n    ]\n} ",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        2120
+      ],
+      "id": "e6d56ad4-ef70-43f3-bd9c-abb339393009",
+      "name": "scrap personnel profile",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "url": "=https://api.hunter.io/v2/email-finder?domain={{ $json.companyWebsites[0].domain }}&first_name={{ $json.firstName }}&last_name={{ $json.lastName }}&api_key=YOUR_HUNTER_API_KEY",
+        "options": {}
+      },
+      "id": "94b121c6-1ec6-4057-bf20-25a44f2255ff",
+      "name": "find email",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1000,
+        2120
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        2560,
+        2080
+      ],
+      "id": "922901d3-79c4-4d73-bd77-a7615912279f",
+      "name": "Merge1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Run Every X Hours1": {
+      "main": [
+        [
+          {
+            "node": "Set Campaign Variables2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Campaign Variables2": {
+      "main": [
+        [
+          {
+            "node": "make item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items2": {
+      "main": [
+        [],
+        [
+          {
+            "node": "apify amazon scraper3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI Personalization4": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Generate AI Personalization4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "apify amazon scraper3": {
+      "main": [
+        [
+          {
+            "node": "OpenAI1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "make item": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI1": {
+      "main": [
+        [
+          {
+            "node": "clean output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "clean output": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Company Email (Hunter.io)2": {
+      "main": [
+        [
+          {
+            "node": "OpenAI3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI2": {
+      "main": [
+        [
+          {
+            "node": "cleanouput",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items3": {
+      "main": [
+        [],
+        [
+          {
+            "node": "OpenAI2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Email Result4": {
+      "main": [
+        [
+          {
+            "node": "Email Found?4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Found?4": {
+      "main": [
+        [
+          {
+            "node": "Generate AI Personalization5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI Personalization5": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Campaign Variables3": {
+      "main": [
+        [
+          {
+            "node": "make item1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Every X Hours3": {
+      "main": [
+        [
+          {
+            "node": "Set Campaign Variables3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "make item1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cleanouput": {
+      "main": [
+        [
+          {
+            "node": "Person or Company?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Person or Company?1": {
+      "main": [
+        [
+          {
+            "node": "scrap company profile",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "scrap personnel profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Find Company Email (Hunter.io)2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get domain": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI3": {
+      "main": [
+        [
+          {
+            "node": "Process Email Result4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "scrap company profile": {
+      "main": [
+        [
+          {
+            "node": "get domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "find email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Found?6": {
+      "main": [
+        [
+          {
+            "node": "Generate AI Personalization7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI Personalization7": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "scrap personnel profile": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "find email": {
+      "main": [
+        [
+          {
+            "node": "Email Found?6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Google Sheets3": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Google Sheets4": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {},
+  "tags": []
+}
