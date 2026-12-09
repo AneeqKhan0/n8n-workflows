@@ -1,0 +1,152 @@
+{
+  "name": "save website chat messages",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_PROJECT_REF.supabase.co/rest/v1/rpc/append_website_transcript",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "apikey",
+              "value": "YOUR_SUPABASE_SERVICE_ROLE_KEY"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_SUPABASE_SERVICE_ROLE_KEY"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"p_website_user_id\": \"{{ $json.p_website_user_id }}\",\n  \"p_name\": \"{{ $json.p_name }}\",\n  \"p_company_id\": \"{{ $json.p_company_id }}\",\n  \"p_phone_number\": \"{{ $json.p_phone_number }}\",\n  \"p_email\": \"{{ $json.p_email }}\",\n  \"p_label\": \"{{ $json.p_label }}\",\n  \"p_role\": \"{{ $json.p_role }}\",\n  \"p_message\": \"{{ $json.p_message }}\",\n  \"p_ts\": \"{{ $json.p_ts }}\",\n  \"p_source\": \"{{ $json.p_source }}\",\n  \"p_user_agent\": \"{{ $json.p_user_agent }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        272,
+        -48
+      ],
+      "id": "881310e9-b2f6-4c80-9fa7-44f92ae54400",
+      "name": "Save Messages in Supabase1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"message\": \"Website chat message saved\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        -48
+      ],
+      "id": "d8708d97-1b05-4a18-b9ac-5e1be148dc52",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "website-chat-logger",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -320,
+        -48
+      ],
+      "id": "9970cf16-95b7-46ae-9b0c-42351c0b6030",
+      "name": "Website_Webhook",
+      "webhookId": "5180c969-3003-4813-9e4d-07bee27846bb"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map((item) => {\n  const j = item.json.body || item.json;\n\n  let conversationId =\n    j.conversation_id ||\n    j.website_user_id ||\n    j.session_id ||\n    j.chat_id ||\n    j.user_id ||\n    null;\n\n  if (!conversationId) {\n    throw new Error(\"Missing conversation_id\");\n  }\n\n  conversationId = String(conversationId).replace(/^website_/, \"\");\n\n  const rawRole = String(j.role || j.sender || \"\").toLowerCase();\n\n  let role = \"human\";\n\n  if (rawRole === \"bot\" || rawRole === \"assistant\" || rawRole === \"ai\") {\n    role = \"bot\";\n  }\n\n  if (rawRole === \"user\" || rawRole === \"human\") {\n    role = \"human\";\n  }\n\n  const cleanMessage = String(j.message || \"\")\n    .replace(/\\r?\\n|\\r/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim();\n\n  if (!cleanMessage) {\n    throw new Error(\"Missing message\");\n  }\n\n  // Extract email using regex\n  const emailMatch = cleanMessage.match(\n    /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i\n  );\n\n  const extractedEmail = emailMatch ? emailMatch[0].toLowerCase() : null;\n\n  // Extract phone number using regex\n  const phoneMatch = cleanMessage.match(/(?:\\+?\\d[\\d\\s().-]{7,}\\d)/);\n\n  let extractedPhone = null;\n\n  if (phoneMatch) {\n    extractedPhone = phoneMatch[0].replace(/[^\\d+]/g, \"\");\n\n    if (!extractedPhone.startsWith(\"+\")) {\n      extractedPhone = extractedPhone.replace(/\\D/g, \"\");\n    }\n\n    const digitsOnly = extractedPhone.replace(/\\D/g, \"\");\n    if (digitsOnly.length < 8 || digitsOnly.length > 15) {\n      extractedPhone = null;\n    }\n  }\n\n  // Extract name using regex\n  let extractedName = null;\n\n  const namePatterns = [\n    /(?:my name is|name is|i am|i'm|im|this is)\\s+([a-zA-ZÀ-ÿ' -]{2,60})/i,\n    /^([a-zA-ZÀ-ÿ' -]{2,40})\\s+here$/i,\n  ];\n\n  for (const pattern of namePatterns) {\n    const match = cleanMessage.match(pattern);\n\n    if (match && match[1]) {\n      extractedName = match[1].replace(/[.,!?]+$/g, \"\").trim();\n      break;\n    }\n  }\n\n  // Clean name if it accidentally captures extra words\n  if (extractedName) {\n    extractedName = extractedName\n      .replace(/\\b(and|my|phone|email|number|is|are)\\b.*$/i, \"\")\n      .trim();\n  }\n\n  return {\n    json: {\n      p_website_user_id: conversationId,\n      p_company_id: \"YOUR_COMPANY_ID\",\n\n      p_message: cleanMessage,\n      p_name: j.name || extractedName || null,\n      p_phone_number: j.phone_number || extractedPhone || null,\n      p_email: j.email || extractedEmail || null,\n\n      p_label: j.label || \"website_chatbot\",\n      p_role: role,\n      p_ts: j.timestamp || new Date().toISOString(),\n\n      p_source: j.source || null,\n      p_user_agent: j.user_agent || null,\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        -48
+      ],
+      "id": "ff1a0c3c-69a2-44b7-a13a-b1d2b427e9ee",
+      "name": "Normalize data"
+    },
+    {
+      "parameters": {
+        "content": "## Workflow Details (Website Conversations)\n\n1. Save all incoming and outgoing Website messages to Supabase to securely maintain the complete conversation history.\n\n2. All messages are stored in a single column in Supabase using an RPC call within the `website_conversations` table.",
+        "height": 352,
+        "width": 1124,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -384,
+        -224
+      ],
+      "typeVersion": 1,
+      "id": "d7826e0a-082a-423e-b448-f5ae243d78db",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Save Messages in Supabase1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website_Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize data": {
+      "main": [
+        [
+          {
+            "node": "Save Messages in Supabase1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}

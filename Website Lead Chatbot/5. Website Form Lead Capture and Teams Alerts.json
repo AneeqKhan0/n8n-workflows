@@ -1,0 +1,919 @@
+{
+  "name": "Website Lead Capture & Notify",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "output": "fields",
+        "fields": [
+          "from",
+          "subject",
+          "body"
+        ],
+        "filters": {},
+        "options": {}
+      },
+      "id": "87b082e8-36b0-4b99-820f-83220c374c76",
+      "name": "Monitor New Leads",
+      "type": "n8n-nodes-base.microsoftOutlookTrigger",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond-1",
+              "leftValue": "={{ $json.subject }}",
+              "rightValue": "Consulta web de",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "24944c80-58b5-4f83-b269-d89c23431d0f",
+      "name": "Is Consulta Web",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -48,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nreturn items.map(item => {\n  const html = item.json.body?.content || '';\n  const subject = item.json.subject || '';\n\n  const getLinks = (html) => [...html.matchAll(/href=\"([^\"]+)\"/g)].map(m => m[1]);\n  const links = getLinks(html);\n\n  const property_url = links.find(l => \n    l.includes('your-agency-domain') && \n    (l.includes('/venta/') ||      // ES\n     l.includes('/for-sale/') ||   // UK\n     l.includes('/vente/') ||      // FR\n     l.includes('/te-koop/') ||    // NL\n     l.includes('/salu/') ||       // SE\n     l.includes('/verkauf/'))      // DE\n  ) || null;\n\n  const stripHtml = (h) => h\n    .replace(/<br\\s*\\/?>/gi, '\\n')\n    .replace(/<\\/p>/gi, '\\n')\n    .replace(/<\\/div>/gi, '\\n')\n    .replace(/<[^>]+>/g, '')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&amp;/g, '&')\n    .replace(/\\r\\n/g, '\\n')\n    .replace(/[ \\t]+/g, ' ')\n    .replace(/\\n{3,}/g, '\\n\\n')\n    .trim();\n\n  const text = stripHtml(html);\n\n  const isSellerForm      = text.includes('Tipo de propiedad');\n  const isPropertyInquiry = !isSellerForm && (/PPS[0-9A-Z]+/i.test(text) || text.includes('solicitud de información'));\n  const form_type         = isSellerForm ? 'seller_valuation' : isPropertyInquiry ? 'property_inquiry' : 'contact_us';\n\n  const name       = subject.replace(/^Consulta web de\\s+/i, '').trim() || null;\n  const email      = text.match(/Email:\\s+([^\\s@]+@[^\\s]+)/i)?.[1]?.toLowerCase().trim() || null;\n  const phone      = text.match(/Tel[eé]fono:\\s+(\\+?[\\d\\s]+)/i)?.[1]?.trim() || null;\n  const commercial = text.match(/Acepto env[ií]os comerciales:\\s+(\\w+)/i)?.[1]?.trim() ||\n                     text.match(/Acepta env[ií]os comerciales:\\s+\\n?(\\w+)/i)?.[1]?.trim() || null;\n\n  let message = null;\n  if (isSellerForm) {\n    const parts = text.split(/Mensaje:/i);\n    if (parts.length > 1) {\n      message = parts[parts.length - 1]\n        .replace(/Política de privacidad[\\s\\S]*/i, '')\n        .replace(/Acepto[\\s\\S]*/i, '')\n        .replace(/[\\r\\n]+/g, ' ')\n        .trim();\n    }\n  } else {\n    message = text.match(/(?:Consulta|Mensaje):\\s+\\n?([\\s\\S]+?)(?=\\nAcepta|$)/i)?.[1]?.replace(/[\\r\\n]+/g, ' ').trim() || null;\n  }\n\n  const result = { form_type, name, email, phone, message, commercial, subject };\n\n  if (isPropertyInquiry) {\n    result.property_ref  = text.match(/(PPS[0-9A-Z]+)/i)?.[1]?.toUpperCase() || null;\n    result.property_name = text.match(/solicitud de informaci[oó]n:\\s+\\n?([\\s\\S]+?)(?=\\nPPS|\\n\\d)/i)?.[1]?.trim() || null;\n    result.price         = text.match(/([\\d.,]+\\s*€)/)?.[1] || null;\n    result.bedrooms      = text.match(/Habitaciones:\\s+(\\d+)/i)?.[1] || null;\n    result.bathrooms     = text.match(/Ba[ñn]os:\\s+(\\d+)/i)?.[1] || null;\n    result.property_url  = property_url;\n  }\n\n  if (isSellerForm) {\n    result.property_type = text.match(/Tipo de propiedad:\\s+(.+)/i)?.[1]?.trim() || null;\n    result.area          = text.match(/[AÁ]rea:\\s+(.+)/i)?.[1]?.trim() || null;\n    result.surface       = text.match(/Superf[ií]cie:\\s+(.+)/i)?.[1]?.trim() || null;\n    result.bedrooms      = text.match(/Habitaciones:\\s+(\\d+)/i)?.[1] || null;\n    result.price_range   = text.match(/Precio:\\s+(.+)/i)?.[1]?.trim() || null;\n    result.features      = text.match(/Caracter[ií]sticas:\\s+(.+)/i)?.[1]?.trim() || null;\n    result.address       = text.match(/Direcci[oó]n:\\s+(.+)/i)?.[1]?.trim() || null;\n  }\n\n  return { json: result };\n});"
+      },
+      "id": "61b8caa6-410c-454c-93f3-c50d5276dd7c",
+      "name": "Parse Lead Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        368,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f781175c-ed36-4953-825b-b7bcb76a0e99",
+                    "leftValue": "={{ $json.form_type }}",
+                    "rightValue": "=contact_us",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Website Contact Us"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.form_type }}",
+                    "rightValue": "property_inquiry",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "55a88011-6ef4-4600-a4ea-686f65185a17"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Website Property Inquiry"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "22744ea3-e427-4868-9466-c3a3b059e7c6",
+                    "leftValue": "={{ $json.form_type }}",
+                    "rightValue": "seller_valuation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Seller Valuation"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        656,
+        272
+      ],
+      "id": "3389a1a3-e745-49cf-8f1e-8fc1afaa547f",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SUBMISSIONS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Your Agency Website Submissions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SUBMISSIONS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Contact Form Inquiries",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SUBMISSIONS_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Full Name": "={{ $('Switch').item.json.name }}",
+            "E-mail": "={{ $('Switch').item.json.email }}",
+            "Phone No": "={{ $('Switch').item.json.phone }}",
+            "Message": "={{ $('Switch').item.json.message }}",
+            "Subject": "={{ $('Switch').item.json.subject }}",
+            "Commercial": "={{ $('Switch').item.json.commercial }}",
+            "Date & Time": "={{ $now }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone No",
+              "displayName": "Phone No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Commercial",
+              "displayName": "Commercial",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date & Time",
+              "displayName": "Date & Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1360,
+        112
+      ],
+      "id": "0ef65659-0dff-4995-b0da-39377c53b3de",
+      "name": "Save Leads"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SUBMISSIONS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Your Agency Website Submissions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SUBMISSIONS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1199617057,
+          "mode": "list",
+          "cachedResultName": "Property Buyers Inquiries",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SUBMISSIONS_SHEET_ID/edit#gid=1199617057"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Property_url": "={{ $('Switch').item.json.property_url }}",
+            "Bathrooms": "={{ $('Switch').item.json.bathrooms }}",
+            "Bedrooms": "={{ $('Switch').item.json.bedrooms }}",
+            "Price": "={{ $('Switch').item.json.price }}",
+            "Property_name": "={{ $('Switch').item.json.property_name }}",
+            "Property_ref": "={{ $('Switch').item.json.property_ref }}",
+            "Subject": "={{ $('Switch').item.json.subject }}",
+            "commercial": "={{ $('Switch').item.json.commercial }}",
+            "Message ": "={{ $('Switch').item.json.message }}",
+            "Phone No": "={{ $('Switch').item.json.phone }}",
+            "E-mail": "={{ $('Switch').item.json.email }}",
+            "Full Name": "={{ $('Switch').item.json.name }}",
+            "Date & Time": "={{ $now }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone No",
+              "displayName": "Phone No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message ",
+              "displayName": "Message ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "commercial",
+              "displayName": "commercial",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Property_ref",
+              "displayName": "Property_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Property_name",
+              "displayName": "Property_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Price",
+              "displayName": "Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Bedrooms",
+              "displayName": "Bedrooms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Bathrooms",
+              "displayName": "Bathrooms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Property_url",
+              "displayName": "Property_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date & Time",
+              "displayName": "Date & Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1360,
+        304
+      ],
+      "id": "9a7df0fe-d463-495d-8ed1-a1dd8b81645a",
+      "name": "Save Leads1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.microsoft.com/v1.0/teams/YOUR_SALES_TEAM_ID/channels/YOUR_SALES_CHANNEL_ID/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"body\": {\n    \"contentType\": \"html\",\n    \"content\": \"<div><h2>🏠 New Property Inquiry From Your Agency Website</h2><p><at id=\\\"0\\\">Sales Notifications</at></p><p>─────────────────────</p><p>👤 &nbsp;<strong>Full Name:</strong> {{ $json.name }}</p><p>📧 &nbsp;<strong>Email:</strong> {{ $json.email }}</p><p>📞 &nbsp;<strong>Phone:</strong> {{ $json.phone }}</p><p>─────────────────────</p><p>🏡 &nbsp;<strong><a href=\\\"{{ $json.property_url }}\\\">{{ $json.property_ref }}</a></strong> &nbsp;|&nbsp; 💶 {{ $json.price }} &nbsp;|&nbsp; 🛏️ {{ $json.bedrooms }} beds &nbsp;|&nbsp; 🛁 {{ $json.bathrooms }} baths</p><p>📋 &nbsp;{{ $json.property_name }}</p><p>─────────────────────</p><p>💬 &nbsp;<strong>Message:</strong> {{ $json.message }}</p><p>─────────────────────</p><p>📣 &nbsp;<strong>Commercial:</strong> {{ $json.commercial }} &nbsp;|&nbsp; 🕐 {{ $now.format('dd/MM/yyyy HH:mm') }}</p><p>🔥 <em>{{ $json.name }} is interested in {{ $json.property_ref }} — act fast!</em></p></div>\"\n  },\n  \"mentions\": [\n    {\n      \"id\": 0,\n      \"mentionText\": \"Sales Notifications\",\n      \"mentioned\": {\n        \"conversation\": {\n          \"id\": \"YOUR_SALES_CHANNEL_ID\",\n          \"displayName\": \"Sales Notifications\",\n          \"conversationIdentityType\": \"channel\"\n        }\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1024,
+        304
+      ],
+      "id": "73b8ce78-132a-431a-8741-d9d404f4a4de",
+      "name": "Notify Agents In Teams1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.microsoft.com/v1.0/teams/YOUR_SALES_TEAM_ID/channels/YOUR_SALES_CHANNEL_ID/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"body\": {\n    \"contentType\": \"html\",\n    \"content\": \"<div><h2>📩 New Contact Enquiry From Your Agency Website</h2><p><at id=\\\"0\\\">Sales Notifications</at></p><p>─────────────────────</p><p>👤 &nbsp;<strong>Full Name:</strong> {{ $json.name }}</p><p>📧 &nbsp;<strong>Email:</strong> {{ $json.email }}</p><p>📞 &nbsp;<strong>Phone:</strong> {{ $json.phone }}</p><p>─────────────────────</p><p>💬 &nbsp;<strong>Message:</strong> {{ $json.message }}</p><p>─────────────────────</p><p>📣 &nbsp;<strong>Commercial:</strong> {{ $json.commercial }} &nbsp;|&nbsp; 🕐 {{ $now.format('dd/MM/yyyy HH:mm') }}</p><p>⚡ <em>{{ $json.name }} just reached out — follow up now!</em></p></div>\"\n  },\n  \"mentions\": [\n    {\n      \"id\": 0,\n      \"mentionText\": \"Sales Notifications\",\n      \"mentioned\": {\n        \"conversation\": {\n          \"id\": \"YOUR_SALES_CHANNEL_ID\",\n          \"displayName\": \"Sales Notifications\",\n          \"conversationIdentityType\": \"channel\"\n        }\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1024,
+        112
+      ],
+      "id": "63e502bb-ec1a-4a68-9f9c-eb5582e62495",
+      "name": "Notify Agents In Teams"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SUBMISSIONS_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Your Agency Website Submissions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SUBMISSIONS_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2075943538,
+          "mode": "list",
+          "cachedResultName": "Seller Valuation Inquiries",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_SUBMISSIONS_SHEET_ID/edit#gid=2075943538"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date & Time": "={{ $now }}",
+            "Address": "={{ $('Switch').item.json.address }}",
+            "Features": "={{ $('Switch').item.json.features }}",
+            "Price_range": "={{ $('Switch').item.json.price_range }}",
+            "Bedrooms": "={{ $('Switch').item.json.bedrooms }}",
+            "Surface": "={{ $('Switch').item.json.surface }}",
+            "Area": "={{ $('Switch').item.json.area }}",
+            "Property_type": "={{ $('Switch').item.json.property_type }}",
+            "Subject": "={{ $json.subject }}",
+            "Commercial": "={{ $('Switch').item.json.commercial }}",
+            "Phone": "={{ $('Switch').item.json.phone }}",
+            "Message": "={{ $('Switch').item.json.message }}",
+            "E-mail": "={{ $('Switch').item.json.email }}",
+            "Full Name": "={{ $('Switch').item.json.name }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Commercial",
+              "displayName": "Commercial",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Property_type",
+              "displayName": "Property_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Area",
+              "displayName": "Area",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Surface",
+              "displayName": "Surface",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Bedrooms",
+              "displayName": "Bedrooms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Price_range",
+              "displayName": "Price_range",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Features",
+              "displayName": "Features",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date & Time",
+              "displayName": "Date & Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1360,
+        496
+      ],
+      "id": "1fff70cd-5832-4a31-866c-9aa1958b188b",
+      "name": "Save Leads2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.microsoft.com/v1.0/teams/YOUR_SALES_TEAM_ID/channels/YOUR_SALES_CHANNEL_ID/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"body\": {\n    \"contentType\": \"html\",\n    \"content\": \"<div><h2>🏡 New Seller Valuation Request From Your Agency Website</h2><p><at id=\\\"0\\\">Sales Notifications</at></p><p>─────────────────────</p><p>👤 &nbsp;<strong>Full Name:</strong> {{ $json.name }}</p><p>📧 &nbsp;<strong>Email:</strong> {{ $json.email }}</p><p>📞 &nbsp;<strong>Phone:</strong> {{ $json.phone }}</p><p>─────────────────────</p><p>🏠 &nbsp;<strong>Property Type:</strong> {{ $json.property_type }}</p><p>📍 &nbsp;<strong>Area:</strong> {{ $json.area }}</p><p>🗺️ &nbsp;<strong>Address:</strong> {{ $json.address }}</p><p>📐 &nbsp;<strong>Surface:</strong> {{ $json.surface }}</p><p>🛏️ &nbsp;<strong>Bedrooms:</strong> {{ $json.bedrooms }}</p><p>💶 &nbsp;<strong>Price Range:</strong> {{ $json.price_range }}</p><p>✨ &nbsp;<strong>Features:</strong> {{ $json.features.replace(/\\\\n/g, ' ') }}</p><p>─────────────────────</p><p>💬 &nbsp;<strong>Message:</strong> {{ $json.message.replace(/\\\\n/g, ' ') }}</p><p>─────────────────────</p><p>📣 &nbsp;<strong>Commercial:</strong> {{ $json.commercial }} &nbsp;|&nbsp; 🕐 {{ $now.format('dd/MM/yyyy HH:mm') }}</p><p>🔥 <em>{{ $json.name }} wants to sell in {{ $json.area }} — reach out now!</em></p></div>\"\n  },\n  \"mentions\": [\n    {\n      \"id\": 0,\n      \"mentionText\": \"Sales Notifications\",\n      \"mentioned\": {\n        \"conversation\": {\n          \"id\": \"YOUR_SALES_CHANNEL_ID\",\n          \"displayName\": \"Sales Notifications\",\n          \"conversationIdentityType\": \"channel\"\n        }\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1024,
+        496
+      ],
+      "id": "590884c3-3e30-46c5-a785-6cb73581194b",
+      "name": "Notify Agents In Teams2"
+    },
+    {
+      "parameters": {
+        "content": "## 🟢 SAVE — Google Sheets (x3)\nAppends lead data to:\n\"Your Agency Website Submissions\"\n- Tab 1: Contact Form Inquiries\n- Tab 2: Property Buyers Inquiries\n- Tab 3: Seller Valuation Inquiries\nRuns after Teams notification succeeds.",
+        "height": 788,
+        "width": 384,
+        "color": "#474500"
+      },
+      "id": "757a6a10-be0b-44a8-8a38-af24f9082ce8",
+      "name": "Sticky Note e09912e5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🟥 NOTIFY — Teams (x3)\nPosts formatted HTML card to MS Teams.\nMentions @Sales Notifications channel.\nEach branch has its own card format:\n- 📩 Contact Us\n- 🏠 Property Inquiry\n- 🏡 Seller Valuation\nEndpoint: graph.microsoft.comv1.0/teams ",
+        "height": 788,
+        "width": 336
+      },
+      "id": "631b2f6f-45d1-42b2-9e01-2483b3e27eeb",
+      "name": "Sticky Note afe608a7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        912,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🟧 ROUTER\nRoutes to 3 parallel branches by form_type:\n- Output 0 → contact_us\n- Output 1 → property_inquiry\n- Output 2 → seller_valuation",
+        "height": 780,
+        "width": 304,
+        "color": 2
+      },
+      "id": "154dc719-39a5-4884-880f-eaf90fa7a9b2",
+      "name": "Sticky Note cff5c1bd",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🟩 PARSE\nStrips HTML → plain text.\nDetects form type by content signals:\n- \"Tipo de propiedad\" → seller_valuation\n- \"PPS\\d+\" → property_inquiry\n- Everything else → contact_us\n\nExtracts shared: name, email, phone, message, commercial.\nExtracts form-specific fields per type.",
+        "height": 776,
+        "width": 376,
+        "color": 5
+      },
+      "id": "6cf0ea98-beb5-4be5-8fee-0b678175c41d",
+      "name": "Sticky Note ee85012a",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🟨 FILTER\nGuards against unrelated emails.\nOnly passes emails where subject contains \"Consulta web de\".\nAll Sooprema web form submissions use this subject prefix.\nDrop: portal alerts, spam, internal emails.",
+        "height": 784,
+        "width": 328,
+        "color": 3
+      },
+      "id": "0668943e-fbe4-42b5-9a06-e65e85522ccc",
+      "name": "Sticky Note 337fe08c",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🟦 TRIGGER\nPolls every minute via Microsoft Outlook.\nFetches full email body (HTML), subject, and from fields.\nFires on every new unread email in the inbox.",
+        "height": 784,
+        "width": 280,
+        "color": 4
+      },
+      "id": "2bc29029-5c97-456f-b4dd-e5bfa115fff8",
+      "name": "Sticky Note 86b0a783",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        -128
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Monitor New Leads": {
+      "main": [
+        [
+          {
+            "node": "Is Consulta Web",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Consulta Web": {
+      "main": [
+        [
+          {
+            "node": "Parse Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Lead Data": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Notify Agents In Teams",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Agents In Teams1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Agents In Teams2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Agents In Teams1": {
+      "main": [
+        [
+          {
+            "node": "Save Leads1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Agents In Teams": {
+      "main": [
+        [
+          {
+            "node": "Save Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Agents In Teams2": {
+      "main": [
+        [
+          {
+            "node": "Save Leads2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {},
+  "nodeGroups": [],
+  "tags": []
+}
